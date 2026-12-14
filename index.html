@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sydd · FDE &amp; Customer Success</title>
+<meta name="description" content="Sydd，女，FDE / 客户成功经理。纯字符视觉个人作品与项目档案。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+.page{padding-top:52px}
+.container{max-width:1280px;margin:0 auto}
+
+/* 1. Kort AI Hero 顶栏标题带 */
+.sec-bar{
+  display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+  padding:20px 28px 18px;border-bottom:1px solid var(--line);
+}
+.sec-bar h1,.sec-bar h2{
+  font-family:var(--serif);font-weight:400;font-size:29px;line-height:1.2;letter-spacing:-.015em;
+}
+.sec-bar .note{font-size:12px;color:var(--mute)}
+
+/* Hero 双栏分割 */
+.hero-split{
+  display:grid;grid-template-columns:1.08fr .92fr;
+  border-bottom:1px solid var(--line);
+}
+.hero-left{
+  position:relative;padding:24px 28px 22px;
+  border-right:1px solid var(--line);
+  display:flex;flex-direction:column;justify-content:space-between;
+  min-height:410px;
+}
+.globe-wrap{
+  width:100%;height:300px;display:flex;align-items:center;justify-content:center;
+}
+#heroGlobe{width:100%;height:100%;display:block}
+
+.hero-meta-bar{
+  display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+  margin-top:8px;
+}
+.official h3{
+  font-family:var(--serif);font-weight:400;font-size:19px;letter-spacing:.02em;
+}
+.official p{
+  margin-top:4px;font-size:11.5px;line-height:1.5;color:var(--mute);max-width:34ch;
+}
+
+.hero-right{
+  padding:28px 28px 22px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:24px;
+}
+.hero-copy{max-width:44ch}
+.hero-copy .eyebrow{font-size:12px;color:var(--mute);margin-bottom:12px}
+.hero-copy p{font-size:14px;line-height:1.72;color:var(--sub);margin-bottom:10px}
+.hero-actions{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+
+.matrix-box{
+  position:relative;height:146px;border:1px solid var(--line);
+  display:flex;align-items:flex-end;justify-content:flex-end;padding:12px 14px;
+}
+.matrix-link{
+  display:inline-flex;align-items:center;gap:8px;
+  background:#FFFFFF;border:1px solid var(--line);border-radius:999px;
+  padding:5px 12px;font-size:11.5px;color:var(--sub);
+  transition:border-color .16s,color .16s;
+}
+.matrix-link i{
+  display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);
+}
+.matrix-link:hover{border-color:var(--ink);color:var(--ink)}
+
+/* 2. Kort AI 棋盘交替 4 列网格（文字卡 × ASCII 雕塑卡） */
+.grid-sec{padding:28px;border-bottom:1px solid var(--line)}
+.kort-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;
+}
+.k-card{
+  border:1px solid var(--line);background:#FFFFFF;
+  min-height:262px;padding:20px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  transition:border-color .18s ease-out;
+}
+.k-card:hover{border-color:var(--line-strong)}
+
+.k-text-top .k-client{font-size:11px;color:var(--mute);margin-bottom:6px;display:block}
+.k-text-top h3{
+  font-family:var(--serif);font-weight:400;font-size:20px;line-height:1.3;color:var(--ink);
+}
+.k-text-top .k-fact{
+  margin-top:12px;font-size:13px;line-height:1.62;color:var(--sub);
+}
+.k-text-top .k-num{
+  margin-top:10px;font-family:var(--sans);font-size:22px;font-weight:400;
+  color:var(--accent);font-variant-numeric:tabular-nums;
+}
+.k-text-top .k-num small{font-size:11.5px;color:var(--mute);margin-left:6px}
+
+.k-foot{
+  margin-top:16px;display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.micro-pills{
+  display:inline-flex;gap:3px;background:var(--subtle);padding:2px;border-radius:4px;border:1px solid var(--line);
+}
+.micro-pills button{
+  all:unset;cursor:pointer;
+  font-family:var(--mono);font-size:10px;color:var(--mute);
+  padding:3px 7px;border-radius:3px;
+  transition:background .14s,color .14s;
+}
+.micro-pills button.on{background:#FFFFFF;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+
+/* ASCII 插画卡 */
+.k-art{padding:14px 16px 16px;position:relative}
+.art-stage{width:100%;height:196px;display:flex;align-items:center;justify-content:center}
+.art-stage canvas{width:100%;height:100%;display:block}
+.k-art-foot{display:flex;justify-content:space-between;align-items:center}
+.k-art-foot .art-cap{font-family:var(--mono);font-size:10px;color:var(--faint)}
+
+/* 3. Kort AI 不对称雕塑宣言区（Why This Platform Exists -> 现场陪跑与方法） */
+.manifesto-split{
+  display:grid;grid-template-columns:320px 1fr;
+  border-bottom:1px solid var(--line);
+}
+.m-left{
+  padding:28px;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;justify-content:space-between;gap:28px;
+}
+.m-copy p{font-size:12.5px;line-height:1.68;color:var(--mute);margin-bottom:10px}
+.switch-row{
+  margin-top:14px;display:inline-flex;align-items:center;gap:10px;cursor:pointer;user-select:none;
+}
+.switch-track{
+  width:32px;height:18px;border-radius:999px;background:#E5E7EB;position:relative;
+  transition:background .18s;
+}
+.switch-track i{
+  position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+  background:#FFFFFF;box-shadow:0 1px 2px rgba(0,0,0,.18);
+  transition:transform .18s;
+}
+.switch-row.on .switch-track{background:var(--accent)}
+.switch-row.on .switch-track i{transform:translateX(14px)}
+.switch-row span{font-size:12px;color:var(--sub)}
+
+.m-dots{height:112px;border:1px solid var(--line)}
+
+.m-right{
+  padding:24px 28px 22px;display:flex;flex-direction:column;justify-content:space-between;
+}
+.saturn-stage{width:100%;height:310px}
+#saturnCanvas{width:100%;height:100%;display:block}
+.m-right-foot{
+  display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;
+  margin-top:8px;
+}
+.m-right-foot h3{font-family:var(--serif);font-weight:400;font-size:18px}
+.m-right-foot p{font-size:11.5px;color:var(--mute);margin-top:2px}
+
+/* 4. Kort AI 三列极简大数字带 */
+.kpi-strip{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  padding:38px 28px 42px;border-bottom:1px solid var(--line);
+  text-align:center;gap:24px;
+}
+.kpi-item strong{
+  display:block;font-family:var(--sans);font-weight:400;font-size:36px;line-height:1.15;
+  color:var(--ink);font-variant-numeric:tabular-nums;
+}
+.kpi-item p{
+  margin:8px auto 0;font-size:12px;line-height:1.55;color:var(--mute);max-width:24ch;
+}
+
+/* 页脚 */
+.site-foot{
+  padding:22px 28px 32px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;
+  font-size:12px;color:var(--mute);
+}
+.site-foot .links{display:flex;flex-wrap:wrap;gap:20px}
+.site-foot a:hover{color:var(--ink)}
+
+/* 详情抽屉弹窗 */
+.modal-mask{
+  position:fixed;inset:0;z-index:60;background:rgba(17,17,17,.28);
+  display:none;align-items:center;justify-content:center;padding:20px;
+}
+.modal-mask.show{display:flex}
+.modal{
+  background:#FFFFFF;border:1px solid var(--ink);max-width:500px;width:100%;
+  padding:26px 28px;
+}
+.modal h3{font-family:var(--serif);font-weight:400;font-size:24px;margin:6px 0 10px}
+.modal p{font-size:14px;line-height:1.7;color:var(--sub)}
+.modal .m-metric{
+  margin-top:18px;padding-top:14px;border-top:1px solid var(--line);
+  display:flex;align-items:baseline;gap:10px;
+}
+.modal .m-metric strong{font-size:28px;font-weight:400;color:var(--accent);font-variant-numeric:tabular-nums}
+.modal .m-tags{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}
+.modal .m-tags span{font-family:var(--mono);font-size:11px;padding:3px 8px;background:var(--subtle);border:1px solid var(--line);color:var(--sub)}
+.modal .m-actions{margin-top:22px;display:flex;justify-content:flex-end;gap:8px}
+
+@media (max-width:1024px){
+  .kort-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:820px){
+  .hero-split,.manifesto-split{grid-template-columns:1fr}
+  .hero-left,.m-left{border-right:0;border-bottom:1px solid var(--line)}
+}
+@media (max-width:640px){
+  .sec-bar{padding:16px;flex-direction:column;gap:4px}
+  .sec-bar h1,.sec-bar h2{font-size:23px}
+  .hero-left,.hero-right,.grid-sec,.m-left,.m-right{padding:18px 16px}
+  .globe-wrap{height:230px}
+  .saturn-stage{height:230px}
+  .kort-grid{grid-template-columns:minmax(0,1fr)}
+  .kpi-strip{grid-template-columns:1fr;padding:28px 16px;gap:22px}
+  .site-foot{padding:20px 16px}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="./">Sydd <span>FEMALE · FDE · CSM</span></a>
+  <nav>
+    <a class="on" href="./">主页</a>
+    <a href="projects.html">项目 &amp; GitHub</a>
+    <a href="about.html">履历</a>
+  </nav>
+</header>
+
+<main class="page container">
+  <!-- Section 1: Kort AI Hero -->
+  <div class="sec-bar">
+    <h1>Enterprise AI Delivery across Field &amp; Operations</h1>
+    <span class="note" id="heroNote">Sydd · 女 · FDE / 客户成功经理</span>
+  </div>
+
+  <section class="hero-split">
+    <div class="hero-left">
+      <div class="globe-wrap" aria-hidden="true">
+        <canvas id="heroGlobe"></canvas>
+      </div>
+      <div class="hero-meta-bar">
+        <div class="official">
+          <h3>SYDD · FDE</h3>
+          <p>现负责某跨国印刷包装集团千问办公落地，7 组 65 人并行陪跑。</p>
+        </div>
+        <div class="seg-list" aria-label="核心交付指标">
+          <div class="seg-row">
+            <span class="seg-bars"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i></i></span>
+            <em>20+</em><span>· 场景已交付</span>
+          </div>
+          <div class="seg-row">
+            <span class="seg-bars"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i></i></span>
+            <em>90%</em><span>· KA 续费率</span>
+          </div>
+          <div class="seg-row">
+            <span class="seg-bars"><i class="r"></i><i class="r"></i><i class="r"></i><i></i><i></i><i></i><i></i><i></i></span>
+            <em>-70%</em><span>· 交付周期</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="hero-copy">
+        <div class="eyebrow">点圈科技（钉钉生态） · PMP / CSPM-2 · 在职，考虑机会</div>
+        <p>6 年企服大客户全生命周期经验，2 年 AI 产品现场落地实操（钉钉千问办公 / 飞书 Aily / 蓝湖 MasterGo）。</p>
+        <p>把线下 Excel 与纸质审批迁入 AI 表格、数字员工与部门知识库，用周报与席位积分量化真实使用率。</p>
+        <div class="hero-actions">
+          <a class="btn-black" href="projects.html">⤢ 打开项目与 GitHub 星图</a>
+          <a class="btn-soft" href="projects.html#repos">GitHub 收藏 [6]</a>
+          <button class="btn-soft" id="heroCopyEmail" type="button">⎘ 复制邮箱</button>
+        </div>
+      </div>
+
+      <div class="matrix-box dot-matrix">
+        <a class="matrix-link" href="projects.html">
+          <i></i><span>查看全部 15 项交付档案与 6 个 GitHub 仓库 →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Kort AI 下划线分类导航 -->
+  <nav class="u-tabs" id="catTabs" aria-label="项目分类切换">
+    <button type="button" class="on" data-cat="featured">精选代表作</button>
+    <button type="button" data-cat="lead">当前主项目</button>
+    <button type="button" data-cat="past">过往客户案例</button>
+    <button type="button" data-cat="tool">工具与看板</button>
+    <button type="button" data-cat="repo">GitHub 收藏</button>
+  </nav>
+
+  <!-- Section 2: Kort AI 4 列棋盘交替网格（文字卡 + 纯字符雕塑卡） -->
+  <section class="grid-sec" aria-label="精选项目棋盘网格">
+    <div class="kort-grid" id="kortGrid"></div>
+  </section>
+
+  <!-- Section 3: Kort AI 不对称土星雕塑区 -->
+  <div class="sec-bar">
+    <h2>Why Field Delivery Works</h2>
+    <span class="note">标准化 Prompt 将需求响应周期由 7 天压缩至 4 天</span>
+  </div>
+
+  <section class="manifesto-split">
+    <div class="m-left">
+      <div class="m-copy">
+        <p>工具上线只是起点。7 类生产台账与 24 条审批流跑起来，靠现场按周拆解、带练考核与每周五自动周报。</p>
+        <p>经历物流 TOP3、内容营销、跨国制造等行业大客户，持续把单点试点推进为跨部门增购。</p>
+        <div class="switch-row" id="morphSwitch" role="switch" aria-checked="false" tabindex="0">
+          <div class="switch-track"><i></i></div>
+          <span id="morphLabel">字符形态：星环 (Saturn)</span>
+        </div>
+      </div>
+      <div class="m-dots dot-matrix" aria-hidden="true"></div>
+    </div>
+
+    <div class="m-right">
+      <div class="saturn-stage" aria-hidden="true">
+        <canvas id="saturnCanvas"></canvas>
+      </div>
+      <div class="m-right-foot">
+        <div>
+          <h3>Measurable Adoption &amp; Retention</h3>
+          <p>全部指标取自实际交付记录，客户名称已脱敏</p>
+        </div>
+        <div class="seg-list">
+          <div class="seg-row">
+            <span class="seg-bars"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i></i><i></i></span>
+            <em>80%+</em><span>· 产品活跃</span>
+          </div>
+          <div class="seg-row">
+            <span class="seg-bars"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i></span>
+            <em>180%</em><span>· 季度达成</span>
+          </div>
+          <div class="seg-row">
+            <span class="seg-bars"><i class="r"></i><i class="r"></i><i class="r"></i><i class="r"></i><i></i><i></i><i></i><i></i></span>
+            <em>4/7</em><span>· 响应天数</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 4: Kort AI 底部三列大数字带 -->
+  <section class="kpi-strip" aria-label="关键量化成果">
+    <div class="kpi-item">
+      <strong>-70%+</strong>
+      <p>AI 辅助实施缩短单客户从需求到上线周期</p>
+    </div>
+    <div class="kpi-item">
+      <strong>+300%</strong>
+      <p>复杂表格工时 3 人日压至 0.5 人日，带动跨部门增购</p>
+    </div>
+    <div class="kpi-item">
+      <strong>65 人</strong>
+      <p>跨国印刷包装集团 7 组并行陪跑，交付 20+ 场景</p>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <span>Sydd · 女 · FDE &amp; CSM · weijing_si@163.com</span>
+    <div class="links">
+      <a href="projects.html">项目与 GitHub 星图 →</a>
+      <a href="about.html">完整履历 →</a>
+      <a href="https://github.com/SIDADA0" target="_blank" rel="noopener">github.com/SIDADA0 ↗</a>
+    </div>
+  </footer>
+</main>
+
+<!-- 详情弹窗 -->
+<div class="modal-mask" id="modalMask" role="dialog" aria-modal="true">
+  <div class="modal" id="modalBox"></div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/ascii.js"></script>
+<script>
+(function () {
+  var S = window.SITE;
+  var PROJECTS = window.PROJECTS;
+  var REPOS = window.REPOS;
+
+  // 1. 挂载 Hero 字符地球 + Manifesto 土星环雕塑
+  window.KortAscii.mount(document.getElementById("heroGlobe"), "globe", {
+    cellW: 5.8, cellH: 9.0, fontSize: 8.2
+  });
+  var saturnCtrl = window.KortAscii.mount(document.getElementById("saturnCanvas"), "saturn", {
+    cellW: 5.8, cellH: 9.0, fontSize: 8.2
+  });
+
+  // 土星 <-> 脉冲流体 形态切换开关
+  var morphSwitch = document.getElementById("morphSwitch");
+  var morphLabel = document.getElementById("morphLabel");
+  var isBlob = false;
+  function toggleMorph() {
+    isBlob = !isBlob;
+    morphSwitch.classList.toggle("on", isBlob);
+    morphSwitch.setAttribute("aria-checked", String(isBlob));
+    saturnCtrl.setShape(isBlob ? "blob" : "saturn");
+    morphLabel.textContent = isBlob ? "字符形态：脉冲 (Pulse)" : "字符形态：星环 (Saturn)";
+  }
+  morphSwitch.addEventListener("click", toggleMorph);
+  morphSwitch.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleMorph(); }
+  });
+
+  // 复制邮箱
+  var copyBtn = document.getElementById("heroCopyEmail");
+  copyBtn.addEventListener("click", function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(S.email).then(function () {
+        copyBtn.textContent = "✓ 已复制 " + S.email;
+        setTimeout(function () { copyBtn.textContent = "⎘ 复制邮箱"; }, 2000);
+      });
+    }
+  });
+
+  // 2. 棋盘交替 4 列网格（严格复刻 Kort AI：Row 1 [文, 图, 文, 图]，Row 2 [图, 文, 图, 文]）
+  var artShapes = ["wheel", "torus", "bust", "helix"];
+  var gridEl = document.getElementById("kortGrid");
+
+  function pickItems(cat) {
+    if (cat === "repo") {
+      return REPOS.slice(0, 4).map(function (r) {
+        return {
+          id: r.id,
+          name: r.name,
+          client: "FORK · " + r.from,
+          line: r.note,
+          metric: r.lang,
+          metricT: "GitHub 收藏",
+          tags: ["Fork", "学习/工具"],
+          url: r.url,
+          isRepo: true
+        };
+      });
+    }
+    if (cat === "featured") {
+      // 跨类别挑 4 个最具代表性项目
+      var ids = ["ai-office", "aily", "logistics", "fde-bench"];
+      return ids.map(function (id) {
+        return PROJECTS.find(function (p) { return p.id === id; });
+      }).filter(Boolean);
+    }
+    var filtered = PROJECTS.filter(function (p) { return p.c === cat; });
+    // 若不足 4 个（如过往案例 3 个），补齐工具代表项以维持 4+4 棋盘完整度
+    if (filtered.length < 4) {
+      var extra = PROJECTS.filter(function (p) { return p.c !== cat; });
+      filtered = filtered.concat(extra.slice(0, 4 - filtered.length));
+    }
+    return filtered.slice(0, 4);
+  }
+
+  function makeTextCard(item, idx) {
+    var tagsText = (item.tags || []).join(" · ") || item.year || "";
+    var clientText = item.client || item.year || "PROJECT";
+    return (
+      '<article class="k-card" data-idx="' + idx + '">' +
+      '<div class="k-text-top">' +
+      '<span class="k-client">' + clientText + "</span>" +
+      "<h3>" + item.name + "</h3>" +
+      '<div class="k-num" data-slot="num">' + item.metric + "<small>" + (item.metricT || "") + "</small></div>" +
+      '<p class="k-fact" data-slot="fact">' + item.line + "</p>" +
+      "</div>" +
+      '<div class="k-foot">' +
+      '<div class="micro-pills" data-item="' + item.id + '">' +
+      '<button type="button" class="on" data-m="res">结果</button>' +
+      '<button type="button" data-m="act">动作</button>' +
+      '<button type="button" data-m="tag">标签</button>' +
+      "</div>" +
+      '<button type="button" class="btn-black" data-open="' + item.id + '">⤢ 展开</button>' +
+      "</div>" +
+      "</article>"
+    );
+  }
+
+  function makeArtCard(item, shape) {
+    var summary = item.name + "｜" + item.metric + " " + (item.metricT || "") + " — " + item.line;
+    return (
+      '<div class="k-card k-art">' +
+      '<div class="art-stage"><canvas data-shape="' + shape + '"></canvas></div>' +
+      '<div class="k-art-foot">' +
+      '<button type="button" class="btn-soft" data-copy="' + summary.replace(/"/g, "&quot;") + '">⎘ 复制摘要</button>' +
+      '<span class="art-cap">ASCII / ' + shape.toUpperCase() + "</span>" +
+      "</div>" +
+      "</div>"
+    );
+  }
+
+  var currentItems = [];
+
+  function renderGrid(cat) {
+    currentItems = pickItems(cat);
+    var cells = [];
+    // Row 1: Text 0, Art 0, Text 1, Art 1
+    if (currentItems[0]) {
+      cells.push(makeTextCard(currentItems[0], 0));
+      cells.push(makeArtCard(currentItems[0], artShapes[0]));
+    }
+    if (currentItems[1]) {
+      cells.push(makeTextCard(currentItems[1], 1));
+      cells.push(makeArtCard(currentItems[1], artShapes[1]));
+    }
+    // Row 2: Art 2, Text 2, Art 3, Text 3（与第一排错位形成正统 Kort AI 棋盘格！）
+    if (currentItems[2]) {
+      cells.push(makeArtCard(currentItems[2], artShapes[2]));
+      cells.push(makeTextCard(currentItems[2], 2));
+    }
+    if (currentItems[3]) {
+      cells.push(makeArtCard(currentItems[3], artShapes[3]));
+      cells.push(makeTextCard(currentItems[3], 3));
+    }
+
+    gridEl.innerHTML = cells.join("");
+
+    // 挂载所有 ASCII 插画卡 Canvas
+    gridEl.querySelectorAll("canvas[data-shape]").forEach(function (cvs) {
+      window.KortAscii.mount(cvs, cvs.getAttribute("data-shape"), {
+        cellW: 5.6, cellH: 8.6, fontSize: 8.0
+      });
+    });
+  }
+
+  renderGrid("featured");
+
+  // 分类切换
+  var catTabs = document.getElementById("catTabs");
+  catTabs.addEventListener("click", function (e) {
+    var btn = e.target.closest("button[data-cat]");
+    if (!btn) return;
+    catTabs.querySelectorAll("button").forEach(function (b) { b.classList.remove("on"); });
+    btn.classList.add("on");
+    renderGrid(btn.getAttribute("data-cat"));
+  });
+
+  // 卡片内微胶囊切换（结果 / 动作 / 标签）+ 复制摘要 + 展开弹窗
+  var modalMask = document.getElementById("modalMask");
+  var modalBox = document.getElementById("modalBox");
+
+  function findById(id) {
+    return (
+      currentItems.find(function (x) { return x.id === id; }) ||
+      PROJECTS.find(function (x) { return x.id === id; })
+    );
+  }
+
+  gridEl.addEventListener("click", function (e) {
+    var mBtn = e.target.closest("button[data-m]");
+    if (mBtn) {
+      var wrap = mBtn.parentElement;
+      var card = mBtn.closest(".k-card");
+      var item = findById(wrap.getAttribute("data-item"));
+      if (!item || !card) return;
+      wrap.querySelectorAll("button").forEach(function (b) { b.classList.remove("on"); });
+      mBtn.classList.add("on");
+      var mode = mBtn.getAttribute("data-m");
+      var factEl = card.querySelector('[data-slot="fact"]');
+      var numEl = card.querySelector('[data-slot="num"]');
+      if (mode === "res") {
+        numEl.style.display = "block";
+        factEl.textContent = item.line;
+      } else if (mode === "act") {
+        numEl.style.display = "none";
+        factEl.textContent = (item.client ? item.client + "：" : "") + item.line;
+      } else {
+        numEl.style.display = "none";
+        factEl.textContent = "归属标签：" + ((item.tags || []).join(" / ") || "FDE 交付");
+      }
+      return;
+    }
+
+    var copyTrigger = e.target.closest("button[data-copy]");
+    if (copyTrigger) {
+      var txt = copyTrigger.getAttribute("data-copy");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(function () {
+          var old = copyTrigger.textContent;
+          copyTrigger.textContent = "✓ 已复制";
+          setTimeout(function () { copyTrigger.textContent = old; }, 1600);
+        });
+      }
+      return;
+    }
+
+    var openBtn = e.target.closest("button[data-open]");
+    if (openBtn) {
+      var item = findById(openBtn.getAttribute("data-open"));
+      if (!item) return;
+      var tagsHtml = (item.tags || []).map(function (t) { return "<span>" + t + "</span>"; }).join("");
+      var extLink = item.url
+        ? '<a class="btn-black" href="' + item.url + '" target="_blank" rel="noopener">打开链接 ↗</a>'
+        : '<a class="btn-soft" href="projects.html#' + item.id + '">在项目档案中定位 →</a>';
+      modalBox.innerHTML =
+        '<span class="tag">' + (item.client || item.year || "PROJECT") + "</span>" +
+        "<h3>" + item.name + "</h3>" +
+        "<p>" + item.line + "</p>" +
+        '<div class="m-metric"><strong>' + item.metric + '</strong><span class="tag">' + (item.metricT || "") + "</span></div>" +
+        (tagsHtml ? '<div class="m-tags">' + tagsHtml + "</div>" : "") +
+        '<div class="m-actions">' + extLink + '<button type="button" class="btn-soft" id="closeModal">关闭</button></div>';
+      modalMask.classList.add("show");
+      document.getElementById("closeModal").addEventListener("click", function () {
+        modalMask.classList.remove("show");
+      });
+    }
+  });
+
+  modalMask.addEventListener("click", function (e) {
+    if (e.target === modalMask) modalMask.classList.remove("show");
+  });
+  window.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") modalMask.classList.remove("show");
+  });
+})();
+</script>
+</body>
+</html>

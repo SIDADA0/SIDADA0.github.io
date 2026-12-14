@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>项目与 GitHub 星图 · Sydd</title>
+<meta name="description" content="Sydd 项目与 GitHub 收藏档案：蒲公英星簇交互视图。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+html,body{height:100%;overflow:hidden;user-select:none;-webkit-user-select:none}
+#map{position:fixed;inset:0;display:block;cursor:grab;touch-action:none}
+#map.drag{cursor:grabbing}
+#map.hot{cursor:pointer}
+
+/* 左上角 Kort AI 克制抬头 */
+.hero{position:fixed;left:28px;top:72px;z-index:5;pointer-events:none;max-width:300px}
+.hero .eyebrow{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--mute);margin-bottom:4px}
+.hero h1{font-family:var(--serif);font-weight:400;font-size:32px;line-height:1.15;letter-spacing:-.015em}
+.hero .sub{margin-top:6px;font-size:12.5px;line-height:1.6;color:var(--mute)}
+.hero .actions{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
+
+/* Shopify 风格左侧悬浮星簇锚点栏 */
+.rail{
+  position:fixed;left:28px;bottom:92px;z-index:5;
+  display:flex;flex-direction:column;gap:8px;
+}
+.rail button{
+  all:unset;cursor:pointer;
+  display:flex;align-items:center;gap:10px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--mute);
+  padding:2px 0;transition:color .16s ease-out;
+}
+.rail button i{width:5px;height:5px;border:1px solid currentColor;display:block;transition:background .16s}
+.rail button:hover,.rail button.on{color:var(--accent)}
+.rail button.on i{background:var(--accent);border-color:var(--accent)}
+.rail button em{font-style:normal;font-family:var(--sans);font-size:12px;letter-spacing:0}
+.rail button b{font-weight:400;opacity:.6;font-variant-numeric:tabular-nums}
+
+/* 右上角控制条 */
+.hud-right{
+  position:fixed;right:28px;top:68px;z-index:26;
+  display:flex;align-items:center;gap:8px;
+  transition:right .22s ease-out;
+}
+body.drawer-open .hud-right{right:380px}
+.back{display:none}
+.back.show{display:inline-flex}
+
+/* 悬停轻量浮卡 */
+.card{
+  position:fixed;z-index:15;pointer-events:none;
+  width:264px;background:#FFFFFF;
+  border:1px solid var(--line-strong);padding:13px 15px;
+  box-shadow:0 4px 16px rgba(17,17,17,.05);
+  opacity:0;transform:translateY(4px);
+  transition:opacity .14s ease-out,transform .14s ease-out;
+}
+.card.show{opacity:1;transform:none}
+.card h3{font-family:var(--serif);font-weight:400;font-size:17px;line-height:1.32;margin:4px 0 5px;color:var(--ink)}
+.card p{font-size:12px;line-height:1.58;color:var(--sub)}
+.card .m{
+  margin-top:9px;padding-top:8px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+}
+.card .m strong{font-family:var(--sans);font-weight:400;font-size:18px;color:var(--accent);font-variant-numeric:tabular-nums}
+.card .m span{font-size:11px;color:var(--mute);margin-left:5px}
+.card .go{font-family:var(--mono);font-size:10px;color:var(--mute)}
+
+/* 右侧 Kort AI 1px 细线详情与索引抽屉 */
+.drawer{
+  position:fixed;top:52px;right:0;bottom:65px;z-index:25;
+  width:360px;max-width:100vw;
+  background:rgba(255,255,255,.97);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-left:1px solid var(--line);
+  display:flex;flex-direction:column;
+  transform:translateX(102%);
+  transition:transform .22s ease-out;
+  user-select:text;-webkit-user-select:text;
+}
+.drawer.open{transform:translateX(0)}
+.d-head{
+  padding:14px 20px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.d-close{
+  all:unset;cursor:pointer;font-family:var(--mono);font-size:11px;color:var(--mute);
+  padding:3px 8px;border:1px solid var(--line);border-radius:3px;
+}
+.d-close:hover{color:var(--ink);border-color:var(--ink)}
+.d-body{padding:20px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:18px}
+
+.d-detail h2{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1.28;margin-top:6px}
+.d-detail .d-line{margin-top:10px;font-size:13.5px;line-height:1.68;color:var(--sub)}
+.d-metric-box{
+  margin-top:16px;padding:14px 16px;border:1px solid var(--line);background:var(--subtle);
+  display:flex;justify-content:space-between;align-items:center;gap:10px;
+}
+.d-metric-box strong{font-size:26px;font-weight:400;color:var(--accent);font-variant-numeric:tabular-nums}
+.d-metric-box span{font-size:12px;color:var(--mute);display:block;margin-top:2px}
+.d-tags{margin-top:14px;display:flex;flex-wrap:wrap;gap:6px}
+.d-tags span{
+  font-family:var(--mono);font-size:10.5px;padding:3px 8px;
+  border:1px solid var(--line);background:#FFFFFF;color:var(--sub);border-radius:3px;
+}
+.d-actions{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+
+.d-list-group{border-top:1px solid var(--line);padding-top:14px}
+.d-list-group:first-child{border-top:0;padding-top:0}
+.d-list{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.d-item{
+  all:unset;cursor:pointer;
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  padding:7px 9px;border-radius:4px;border:1px solid transparent;
+  transition:background .14s,border-color .14s;
+}
+.d-item:hover{background:var(--subtle)}
+.d-item.on{background:var(--accent-soft);border-color:rgba(63,71,198,.25)}
+.d-item em{font-style:normal;font-size:13px;color:var(--ink)}
+.d-item b{font-family:var(--mono);font-size:11px;font-weight:400;color:var(--accent);white-space:nowrap}
+
+/* 底部三栏细线统计条 */
+.stats{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  display:grid;grid-template-columns:repeat(3,1fr);
+  border-top:1px solid var(--line);
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+.stats div{padding:11px 28px 13px;border-right:1px solid var(--line);display:flex;align-items:baseline;gap:10px}
+.stats div:last-child{border-right:0}
+.stats strong{font-family:var(--sans);font-weight:400;font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.stats small{font-size:12px;color:var(--sub)}
+.stats .tag{letter-spacing:.04em}
+
+.m-clusters{display:none}
+
+@media (max-width:720px){
+  .hero{left:16px;top:62px;max-width:236px}
+  .hero h1{font-size:25px}
+  .hero .sub{display:none}
+  .rail,.hud-right .hint{display:none}
+  .hud-right{right:16px;top:62px}
+  body.drawer-open .hud-right{right:16px}
+  .m-clusters{
+    position:fixed;left:0;right:0;bottom:58px;z-index:6;
+    display:flex;gap:6px;overflow-x:auto;padding:7px 16px;scrollbar-width:none;
+  }
+  .m-clusters::-webkit-scrollbar{display:none}
+  .m-clusters button{
+    all:unset;cursor:pointer;flex:0 0 auto;
+    font-family:var(--mono);font-size:11px;
+    padding:4px 10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.95);color:var(--mute);border-radius:4px;
+  }
+  .m-clusters button.on{border-color:var(--accent);color:var(--accent)}
+  .drawer{top:auto;height:66vh;bottom:0;z-index:35;width:100%;border-left:0;border-top:1px solid var(--ink);transform:translateY(105%)}
+  .drawer.open{transform:translateY(0)}
+  .stats div{padding:9px 12px 11px;flex-direction:column;gap:2px}
+  .stats strong{font-size:17px}
+  .stats .tag{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="./">Sydd <span>FEMALE · FDE · CSM</span></a>
+  <nav>
+    <a href="./">主页</a>
+    <a class="on" href="projects.html">项目 &amp; GitHub</a>
+    <a href="about.html">履历</a>
+  </nav>
+</header>
+
+<canvas id="map" aria-label="项目与 GitHub 星簇图"></canvas>
+
+<section class="hero">
+  <div class="eyebrow" id="heroRole">ARCHIVE · CONSTELLATION</div>
+  <h1 id="heroName">Projects &amp; GitHub</h1>
+  <p class="sub">滚轮缩放或拖拽画布；点击星簇聚焦分类，点击任一节点展开项目或仓库详情。</p>
+  <div class="actions">
+    <button class="btn-black" id="openIndexBtn" type="button">≣ 全部清单 [21]</button>
+    <a class="btn-soft" id="ghProfileBtn" href="https://github.com/SIDADA0" target="_blank" rel="noopener">GitHub ↗</a>
+  </div>
+</section>
+
+<nav class="rail" id="rail" aria-label="项目星簇索引"></nav>
+<div class="m-clusters" id="mClusters" aria-label="项目分类"></div>
+
+<div class="hud-right">
+  <span class="hint tag">点星簇放大 · 点节点看详情</span>
+  <button class="btn-black back" id="back" type="button">← 全局星图</button>
+</div>
+
+<div class="card" id="card" aria-hidden="true"></div>
+
+<aside class="drawer" id="drawer" aria-label="项目与仓库详情面板">
+  <div class="d-head">
+    <span class="tag" id="drawerTitle">PROJECT INSPECTOR</span>
+    <button class="d-close" id="drawerClose" type="button">关闭 ×</button>
+  </div>
+  <div class="d-body" id="drawerBody"></div>
+</aside>
+
+<footer class="stats">
+  <div><strong>15</strong><span class="tag">项业务交付档案（客户已脱敏）</span></div>
+  <div><strong>06</strong><span class="tag">个 GitHub 收藏工具仓库</span></div>
+  <div><strong>-70%</strong><span class="tag">AI 辅助单客户交付周期</span></div>
+</footer>
+
+<script src="assets/data.js"></script>
+<script src="assets/map.js"></script>
+</body>
+</html>

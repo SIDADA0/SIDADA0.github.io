@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <!-- 蓝色球体立体光照 -->
+    <radialGradient id="sphereGrad" cx="36%" cy="30%" r="68%">
+      <stop offset="0%" stop-color="#A8C5FF"/>
+      <stop offset="38%" stop-color="#4A56E2"/>
+      <stop offset="78%" stop-color="#2D35A8"/>
+      <stop offset="100%" stop-color="#191E6C"/>
+    </radialGradient>
+    <!-- 球体外层微光 -->
+    <radialGradient id="auraGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="55%" stop-color="#4A56E2" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#4A56E2" stop-opacity="0"/>
+    </radialGradient>
+    <!-- 环绕光环渐变 -->
+    <linearGradient id="ringFront" x1="0%" y1="60%" x2="100%" y2="40%">
+      <stop offset="0%" stop-color="#6977F5"/>
+      <stop offset="50%" stop-color="#C7D7FE"/>
+      <stop offset="100%" stop-color="#4F5CE5"/>
+    </linearGradient>
+    <linearGradient id="ringBack" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#4F5CE5" stop-opacity="0.45"/>
+      <stop offset="50%" stop-color="#818CF8" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#4F5CE5" stop-opacity="0.45"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 柔和环境光晕 -->
+  <circle cx="32" cy="32" r="26" fill="url(#auraGlow)"/>
+
+  <!-- 后半圈环绕光环（位于球体后方） -->
+  <g transform="rotate(-22 32 32)">
+    <path d="M 3 32 A 29 9.5 0 0 1 61 32" fill="none" stroke="url(#ringBack)" stroke-width="3.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- 核心蓝色球体 -->
+  <circle cx="32" cy="32" r="16.5" fill="url(#sphereGrad)"/>
+  <!-- 高光点 -->
+  <ellipse cx="26.5" cy="25.5" rx="5.2" ry="3.4" transform="rotate(-25 26.5 25.5)" fill="#FFFFFF" fill-opacity="0.32"/>
+
+  <!-- 前半圈环绕光环（横跨球体前方） -->
+  <g transform="rotate(-22 32 32)">
+    <!-- 光环外柔光层 -->
+    <path d="M 61 32 A 29 9.5 0 0 1 3 32" fill="none" stroke="#6370F2" stroke-opacity="0.38" stroke-width="7.2" stroke-linecap="round"/>
+    <!-- 光环亮芯层 -->
+    <path d="M 61 32 A 29 9.5 0 0 1 3 32" fill="none" stroke="url(#ringFront)" stroke-width="3.6" stroke-linecap="round"/>
+    <!-- 轨道星点 -->
+    <circle cx="13" cy="39" r="2.3" fill="#E0EAFF"/>
+  </g>
+</svg>

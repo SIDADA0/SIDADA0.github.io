@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>履历与关于 · Sydd</title>
+<meta name="description" content="Sydd，女，FDE / 客户成功经理。6 年企服经验，PMP / CSPM-2。">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/favicon-64.png">
+<link rel="shortcut icon" href="favicon.ico">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/base.css">
+<style>
+.page{padding-top:52px}
+.container{max-width:1280px;margin:0 auto}
+
+.sec-bar{
+  display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+  padding:20px 28px 18px;border-bottom:1px solid var(--line);
+}
+.sec-bar h1,.sec-bar h2{
+  font-family:var(--serif);font-weight:400;font-size:29px;line-height:1.2;letter-spacing:-.015em;
+}
+.sec-bar .note{font-size:12px;color:var(--mute)}
+
+/* 顶部双栏：左极简身份 + 右 Kort AI 高密度字符半身像雕塑 */
+.a-hero{
+  display:grid;grid-template-columns:1.15fr .85fr;
+  border-bottom:1px solid var(--line);
+}
+.a-left{
+  padding:28px;border-right:1px solid var(--line);
+  display:flex;flex-direction:column;justify-content:space-between;gap:22px;
+}
+.a-left h2{
+  font-family:var(--serif);font-weight:400;font-size:44px;line-height:1.08;letter-spacing:-.015em;
+}
+.a-left .role{margin-top:8px;font-size:14.5px;color:var(--accent);font-weight:500}
+.a-left .summary{
+  margin-top:16px;display:flex;flex-direction:column;gap:8px;
+  font-size:14px;color:var(--sub);max-width:56ch;
+}
+.a-left .contacts{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+
+.a-right{
+  padding:22px 28px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+}
+.bust-stage{width:100%;height:220px}
+#bustCanvas{width:100%;height:100%;display:block}
+.a-right-foot{
+  display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;
+  padding-top:12px;border-top:1px solid var(--line);
+}
+
+/* 能力三栏 */
+.cap-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  border-bottom:1px solid var(--line);
+}
+.cap-col{padding:26px 28px;border-right:1px solid var(--line)}
+.cap-col:last-child{border-right:0}
+.cap-col h3{font-family:var(--serif);font-weight:400;font-size:20px;margin:6px 0 10px}
+.cap-col .seg-row{margin-bottom:14px}
+.cap-col ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.cap-col li{font-size:13.5px;color:var(--sub);padding-left:12px;position:relative}
+.cap-col li::before{content:"·";position:absolute;left:0;color:var(--accent);font-weight:700}
+
+/* 履历时间线 */
+.tl-sec{padding:8px 28px 16px;border-bottom:1px solid var(--line)}
+.tl-row{
+  display:grid;grid-template-columns:250px 1fr;gap:28px;
+  padding:22px 0;border-bottom:1px solid var(--line);
+}
+.tl-row:last-child{border-bottom:0}
+.tl-meta .period{font-family:var(--mono);font-size:12px;color:var(--accent);font-variant-numeric:tabular-nums}
+.tl-meta h3{font-size:14.5px;font-weight:600;margin-top:4px;color:var(--ink)}
+.tl-meta .org{font-size:12.5px;color:var(--mute);margin-top:2px}
+.tl-body{display:flex;flex-direction:column;gap:7px;max-width:66ch}
+.tl-body p{font-size:14px;line-height:1.68;color:var(--sub)}
+
+.edu-sec{
+  padding:22px 28px;border-bottom:1px solid var(--line);
+  display:grid;grid-template-columns:250px 1fr;gap:28px;align-items:baseline;
+}
+
+.site-foot{
+  padding:22px 28px 32px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;
+  font-size:12px;color:var(--mute);
+}
+.site-foot a:hover{color:var(--ink)}
+
+@media (max-width:860px){
+  .a-hero,.cap-grid{grid-template-columns:1fr}
+  .a-left,.cap-col{border-right:0;border-bottom:1px solid var(--line)}
+  .cap-col:last-child{border-bottom:0}
+  .tl-row,.edu-sec{grid-template-columns:1fr;gap:8px}
+}
+@media (max-width:640px){
+  .sec-bar{padding:16px;flex-direction:column;gap:4px}
+  .sec-bar h1,.sec-bar h2{font-size:23px}
+  .a-left,.a-right,.cap-col,.tl-sec,.edu-sec,.site-foot{padding-left:16px;padding-right:16px}
+  .a-left h2{font-size:34px}
+}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="logo" href="./">Sydd <span>FEMALE · FDE · CSM</span></a>
+  <nav>
+    <a href="./">主页</a>
+    <a href="projects.html">项目 &amp; GitHub</a>
+    <a class="on" href="about.html">履历</a>
+  </nav>
+</header>
+
+<main class="page container">
+  <div class="sec-bar">
+    <h1>Profile &amp; Experience</h1>
+    <span class="note" id="statusNote">在职，考虑机会 · PMP / CSPM-2</span>
+  </div>
+
+  <section class="a-hero">
+    <div class="a-left">
+      <div>
+        <span class="tag" id="eyebrow">FEMALE · FDE / CUSTOMER SUCCESS</span>
+        <h2 id="name">Sydd</h2>
+        <div class="role" id="roleLine"></div>
+        <div class="summary">
+          <p>6 年企服大客户全生命周期经营经验，2 年 AI 产品现场陪跑实操。</p>
+          <p>现负责某跨国印刷包装集团千问办公落地：7 组 65 人并行，已交付 20+ 项生产与协同场景。</p>
+          <p>持 PMP、CSPM-2 双证；用标准化 Prompt 与数据看板将需求响应周期从 7 天压缩至 4 天。</p>
+        </div>
+      </div>
+      <div class="contacts">
+        <button class="btn-black" id="copyEmail" type="button">⎘ 复制邮箱 · weijing_si@163.com</button>
+        <a class="btn-soft" id="ghLink" href="https://github.com/SIDADA0" target="_blank" rel="noopener">GitHub · SIDADA0 ↗</a>
+      </div>
+    </div>
+
+    <div class="a-right" aria-hidden="true">
+      <div class="bust-stage"><canvas id="bustCanvas"></canvas></div>
+      <div class="a-right-foot">
+        <span class="tag">ASCII PORTRAIT · CODE-NATIVE</span>
+        <div class="seg-list">
+          <div class="seg-row">
+            <span class="seg-bars"><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i class="g"></i><i></i></span>
+            <em>90%</em><span>· KA 续费</span>
+          </div>
+          <div class="seg-row">
+            <span class="seg-bars"><i class="r"></i><i class="r"></i><i class="r"></i><i></i><i></i><i></i><i></i><i></i></span>
+            <em>-70%</em><span>· 交付周期</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sec-bar">
+    <h2>Capabilities &amp; Certificates</h2>
+    <span class="note">AI 交付 · 客户经营 · 数据与设计</span>
+  </div>
+  <section class="cap-grid" id="capGrid"></section>
+
+  <div class="sec-bar">
+    <h2>Work Experience</h2>
+    <span class="note">2020.08 – 至今 · 5 段企服客户成功与 FDE 经历</span>
+  </div>
+  <section class="tl-sec" id="timeline"></section>
+
+  <div class="sec-bar">
+    <h2>Education</h2>
+    <span class="note">本科 · 全日制</span>
+  </div>
+  <section class="edu-sec" id="edu"></section>
+
+  <footer class="site-foot">
+    <span>Sydd · weijing_si@163.com</span>
+    <a href="./">← 返回 Kort ASCII 主页</a>
+  </footer>
+</main>
+
+<script src="assets/data.js"></script>
+<script src="assets/ascii.js"></script>
+<script>
+(function () {
+  var S = window.SITE;
+  document.getElementById("eyebrow").textContent = S.gender + " · " + S.role;
+  document.getElementById("name").textContent = S.name;
+  document.getElementById("roleLine").textContent = S.role + " · " + S.org;
+  document.getElementById("statusNote").textContent = S.status + " · PMP / CSPM-2";
+  document.getElementById("ghLink").href = S.github;
+
+  window.KortAscii.mount(document.getElementById("bustCanvas"), "bust", {
+    cellW: 5.6, cellH: 8.6, fontSize: 8.0
+  });
+
+  var copyBtn = document.getElementById("copyEmail");
+  copyBtn.textContent = "⎘ 复制邮箱 · " + S.email;
+  copyBtn.addEventListener("click", function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(S.email).then(function () {
+        copyBtn.textContent = "✓ 已复制 · " + S.email;
+        setTimeout(function () { copyBtn.textContent = "⎘ 复制邮箱 · " + S.email; }, 2000);
+      });
+    } else {
+      window.location.href = "mailto:" + S.email;
+    }
+  });
+
+  function segHtml(n) {
+    var s = '<span class="seg-bars">';
+    for (var i = 0; i < 10; i++) s += i < n ? '<i class="g"></i>' : "<i></i>";
+    s += "</span>";
+    return s;
+  }
+
+  document.getElementById("capGrid").innerHTML = window.CAPABILITIES.map(function (c) {
+    return (
+      '<div class="cap-col">' +
+      '<span class="tag">' + c.en + "</span>" +
+      "<h3>" + c.group + "</h3>" +
+      '<div class="seg-row">' + segHtml(c.bars) + "<em>" + c.bars + "0%</em></div>" +
+      "<ul>" +
+      c.items.map(function (it) { return "<li>" + it + "</li>"; }).join("") +
+      "</ul></div>"
+    );
+  }).join("");
+
+  document.getElementById("timeline").innerHTML = window.TIMELINE.map(function (t) {
+    return (
+      '<article class="tl-row">' +
+      '<div class="tl-meta">' +
+      '<div class="period">' + t.period + "</div>" +
+      "<h3>" + t.role + "</h3>" +
+      '<div class="org">' + t.org + "</div>" +
+      "</div>" +
+      '<div class="tl-body">' +
+      t.points.map(function (p) { return "<p>" + p + "</p>"; }).join("") +
+      "</div></article>"
+    );
+  }).join("");
+
+  var E = window.EDUCATION;
+  document.getElementById("edu").innerHTML =
+    '<div class="tl-meta"><div class="period">' + E.period + "</div></div>" +
+    '<div class="tl-body"><p><strong>' + E.school + "</strong> · " + E.detail + "</p></div>";
+})();
+</script>
+</body>
+</html>
