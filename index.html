@@ -75,6 +75,94 @@
 }
 .matrix-link:hover{border-color:var(--ink);color:var(--ink)}
 
+/* 1.5 已发布项目在线预览区（Kort AI 1px 细线卡片 + 同屏 iframe 预览浮层） */
+.pub-sec{padding:24px 28px 28px;border-bottom:1px solid var(--line)}
+.pub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pub-card{
+  border:1px solid var(--line);background:#FFFFFF;
+  padding:20px;min-height:208px;cursor:pointer;
+  display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+  transition:border-color .18s ease-out,transform .18s ease-out;
+}
+.pub-card:hover,.pub-card:focus-visible{
+  border-color:var(--ink);transform:translateY(-2px);outline:none;
+}
+.pub-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pub-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--mono);font-size:10px;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--mute);
+}
+.pub-badge i{
+  display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);
+}
+.pub-code{font-family:var(--mono);font-size:10px;color:var(--faint)}
+.pub-body h3{
+  font-family:var(--serif);font-weight:400;font-size:19px;line-height:1.32;color:var(--ink);
+}
+.pub-body .pub-metric{
+  margin-top:6px;font-family:var(--mono);font-size:11px;color:var(--accent);
+}
+.pub-body p{margin-top:8px;font-size:12.5px;line-height:1.62;color:var(--sub)}
+.pub-foot{
+  padding-top:12px;border-top:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+}
+.pub-url{
+  font-family:var(--mono);font-size:10.5px;color:var(--mute);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:56%;
+}
+.pub-actions{display:inline-flex;align-items:center;gap:6px;flex-shrink:0}
+
+/* 全屏/宽屏同屏预览弹窗 */
+.pv-mask{
+  position:fixed;inset:0;z-index:70;background:rgba(17,17,17,.36);
+  display:none;align-items:center;justify-content:center;padding:18px;
+}
+.pv-mask.show{display:flex}
+.pv-shell{
+  background:#FFFFFF;border:1px solid var(--ink);
+  width:min(1380px,100%);height:min(88vh,880px);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.pv-head{
+  padding:10px 16px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  background:#FFFFFF;
+}
+.pv-tabs{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none}
+.pv-tabs::-webkit-scrollbar{display:none}
+.pv-tab{
+  all:unset;cursor:pointer;flex:0 0 auto;
+  font-size:12px;color:var(--sub);
+  padding:5px 11px;border-radius:4px;border:1px solid var(--line);
+  background:var(--subtle);transition:all .14s ease-out;
+}
+.pv-tab:hover{border-color:var(--line-strong);color:var(--ink)}
+.pv-tab.on{background:#0F0F10;border-color:#0F0F10;color:#FFFFFF}
+.pv-ctrl{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.pv-bar{
+  padding:7px 16px;border-bottom:1px solid var(--line);background:var(--subtle);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  font-family:var(--mono);font-size:11px;color:var(--mute);
+}
+.pv-bar-left{display:flex;align-items:center;gap:8px;min-width:0}
+.pv-bar-left i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0}
+.pv-bar-url{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sub)}
+.pv-status{font-size:10.5px;color:var(--faint);flex-shrink:0}
+.pv-stage{
+  flex:1;position:relative;display:flex;justify-content:center;align-items:stretch;
+  background-color:var(--subtle);overflow:hidden;
+}
+.pv-frame{
+  width:100%;height:100%;border:0;background:#FFFFFF;
+  transition:width .2s ease-out;
+}
+.pv-stage.mobile .pv-frame{
+  width:390px;max-width:100%;
+  border-left:1px solid var(--line-strong);border-right:1px solid var(--line-strong);
+}
+
 /* 2. Kort AI 棋盘交替 4 列网格（文字卡 × ASCII 雕塑卡） */
 .grid-sec{padding:28px;border-bottom:1px solid var(--line)}
 .kort-grid{
@@ -208,6 +296,7 @@
 
 @media (max-width:1024px){
   .kort-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pub-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media (max-width:820px){
   .hero-split,.manifesto-split{grid-template-columns:1fr}
@@ -216,10 +305,12 @@
 @media (max-width:640px){
   .sec-bar{padding:16px;flex-direction:column;gap:4px}
   .sec-bar h1,.sec-bar h2{font-size:23px}
-  .hero-left,.hero-right,.grid-sec,.m-left,.m-right{padding:18px 16px}
+  .hero-left,.hero-right,.pub-sec,.grid-sec,.m-left,.m-right{padding:18px 16px}
   .globe-wrap{height:230px}
   .saturn-stage{height:230px}
-  .kort-grid{grid-template-columns:minmax(0,1fr)}
+  .kort-grid,.pub-grid{grid-template-columns:minmax(0,1fr)}
+  .pv-mask{padding:8px}
+  .pv-shell{height:92vh}
   .kpi-strip{grid-template-columns:1fr;padding:28px 16px;gap:22px}
   .site-foot{padding:20px 16px}
 }
@@ -230,6 +321,7 @@
   <a class="logo" href="./">Sydd <span>FEMALE · FDE · CSM</span></a>
   <nav>
     <a class="on" href="./">主页</a>
+    <a href="#published">已发布项目</a>
     <a href="projects.html">项目 &amp; GitHub</a>
     <a href="about.html">履历</a>
   </nav>
@@ -275,18 +367,27 @@
         <p>6 年企服大客户全生命周期经验，2 年 AI 产品现场落地实操（钉钉千问办公 / 飞书 Aily / 蓝湖 MasterGo）。</p>
         <p>把线下 Excel 与纸质审批迁入 AI 表格、数字员工与部门知识库，用周报与席位积分量化真实使用率。</p>
         <div class="hero-actions">
-          <a class="btn-black" href="projects.html">⤢ 打开项目与 GitHub 星图</a>
-          <a class="btn-soft" href="projects.html#repos">GitHub 收藏 [6]</a>
+          <a class="btn-black" href="#published">⤢ 预览已发布项目 [3]</a>
+          <a class="btn-soft" href="projects.html">项目与 GitHub 星图</a>
           <button class="btn-soft" id="heroCopyEmail" type="button">⎘ 复制邮箱</button>
         </div>
       </div>
 
       <div class="matrix-box dot-matrix">
         <a class="matrix-link" href="projects.html">
-          <i></i><span>查看全部 15 项交付档案与 6 个 GitHub 仓库 →</span>
+          <i></i><span>查看全部 17 项交付档案与 6 个 GitHub 仓库 →</span>
         </a>
       </div>
     </div>
+  </section>
+
+  <!-- Section 1.5: 已发布在线项目（点击卡片直接同屏预览全部项目） -->
+  <div class="sec-bar" id="published">
+    <h2>Published Live Projects</h2>
+    <span class="note">全部托管于 GitHub Pages · 点击任意卡片即可同屏实时预览并快速切换</span>
+  </div>
+  <section class="pub-sec" aria-label="已发布在线项目预览">
+    <div class="pub-grid" id="pubGrid"></div>
   </section>
 
   <!-- Kort AI 下划线分类导航 -->
@@ -380,6 +481,36 @@
   <div class="modal" id="modalBox"></div>
 </div>
 
+<!-- 已发布项目同屏预览弹窗 -->
+<div class="pv-mask" id="pvMask" role="dialog" aria-modal="true" aria-label="已发布项目实时预览">
+  <div class="pv-shell">
+    <div class="pv-head">
+      <div class="pv-tabs" id="pvTabs" role="tablist" aria-label="切换已发布项目"></div>
+      <div class="pv-ctrl">
+        <div class="micro-pills" id="pvViewport" aria-label="视口切换">
+          <button type="button" class="on" data-vp="desktop">桌面</button>
+          <button type="button" data-vp="mobile">手机</button>
+        </div>
+        <a class="btn-black" id="pvExternal" href="#" target="_blank" rel="noopener">新窗口打开 ↗</a>
+        <button type="button" class="btn-soft" id="pvClose">关闭 ×</button>
+      </div>
+    </div>
+    <div class="pv-bar">
+      <div class="pv-bar-left">
+        <i></i>
+        <span class="pv-bar-url" id="pvUrl"></span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-shrink:0">
+        <span class="pv-status" id="pvStatus">加载中...</span>
+        <button type="button" class="btn-soft" id="pvCopyUrl">⎘ 复制链接</button>
+      </div>
+    </div>
+    <div class="pv-stage dot-matrix" id="pvStage">
+      <iframe class="pv-frame" id="pvFrame" title="已发布项目实时预览"></iframe>
+    </div>
+  </div>
+</div>
+
 <script src="assets/data.js"></script>
 <script src="assets/ascii.js"></script>
 <script>
@@ -387,6 +518,124 @@
   var S = window.SITE;
   var PROJECTS = window.PROJECTS;
   var REPOS = window.REPOS;
+  var PUBLISHED = window.PUBLISHED_SITES || [];
+
+  // 0. 渲染已发布在线项目卡片与同屏预览弹窗
+  var pubGridEl = document.getElementById("pubGrid");
+  var pvMask = document.getElementById("pvMask");
+  var pvTabs = document.getElementById("pvTabs");
+  var pvFrame = document.getElementById("pvFrame");
+  var pvUrl = document.getElementById("pvUrl");
+  var pvExternal = document.getElementById("pvExternal");
+  var pvStatus = document.getElementById("pvStatus");
+  var pvStage = document.getElementById("pvStage");
+  var pvCopyUrl = document.getElementById("pvCopyUrl");
+  var pvViewport = document.getElementById("pvViewport");
+  var activePubId = null;
+
+  function renderPublishedCards() {
+    if (!pubGridEl) return;
+    pubGridEl.innerHTML = PUBLISHED.map(function (site) {
+      return (
+        '<article class="pub-card" role="button" tabindex="0" data-pub="' + site.id + '">' +
+        '<div>' +
+        '<div class="pub-top">' +
+        '<span class="pub-badge"><i></i>' + site.badge + "</span>" +
+        '<span class="pub-code">' + site.code + "</span>" +
+        "</div>" +
+        '<div class="pub-body">' +
+        "<h3>" + site.name + "</h3>" +
+        '<div class="pub-metric">' + site.metric + "</div>" +
+        "<p>" + site.line + "</p>" +
+        "</div>" +
+        "</div>" +
+        '<div class="pub-foot">' +
+        '<span class="pub-url" title="' + site.url + '">' + site.displayUrl + "</span>" +
+        '<div class="pub-actions">' +
+        '<a class="btn-soft" href="' + site.url + '" target="_blank" rel="noopener" data-ext="1" aria-label="在新窗口打开 ' + site.name + '">↗</a>' +
+        '<span class="btn-black">⤢ 预览</span>' +
+        "</div>" +
+        "</div>" +
+        "</article>"
+      );
+    }).join("");
+
+    if (pvTabs) {
+      pvTabs.innerHTML = PUBLISHED.map(function (site) {
+        return '<button type="button" class="pv-tab" role="tab" data-pub-tab="' + site.id + '">' + site.shortName + "</button>";
+      }).join("");
+    }
+  }
+
+  function openPreview(pubId) {
+    var site = PUBLISHED.find(function (s) { return s.id === pubId; }) || PUBLISHED[0];
+    if (!site) return;
+    activePubId = site.id;
+    pvTabs.querySelectorAll(".pv-tab").forEach(function (t) {
+      t.classList.toggle("on", t.getAttribute("data-pub-tab") === site.id);
+    });
+    pvUrl.textContent = site.url;
+    pvExternal.href = site.url;
+    pvStatus.textContent = "加载中...";
+    pvFrame.src = site.url;
+    pvMask.classList.add("show");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closePreview() {
+    pvMask.classList.remove("show");
+    document.body.style.overflow = "";
+  }
+
+  renderPublishedCards();
+
+  if (pubGridEl) {
+    pubGridEl.addEventListener("click", function (e) {
+      if (e.target.closest('a[data-ext="1"]')) return;
+      var card = e.target.closest(".pub-card[data-pub]");
+      if (card) openPreview(card.getAttribute("data-pub"));
+    });
+    pubGridEl.addEventListener("keydown", function (e) {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      var card = e.target.closest(".pub-card[data-pub]");
+      if (card) { e.preventDefault(); openPreview(card.getAttribute("data-pub")); }
+    });
+  }
+  if (pvTabs) {
+    pvTabs.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-pub-tab]");
+      if (btn) openPreview(btn.getAttribute("data-pub-tab"));
+    });
+  }
+  if (pvFrame) {
+    pvFrame.addEventListener("load", function () {
+      if (pvMask.classList.contains("show")) pvStatus.textContent = "已就绪";
+    });
+  }
+  if (pvViewport) {
+    pvViewport.addEventListener("click", function (e) {
+      var btn = e.target.closest("button[data-vp]");
+      if (!btn) return;
+      pvViewport.querySelectorAll("button").forEach(function (b) { b.classList.remove("on"); });
+      btn.classList.add("on");
+      pvStage.classList.toggle("mobile", btn.getAttribute("data-vp") === "mobile");
+    });
+  }
+  if (pvCopyUrl) {
+    pvCopyUrl.addEventListener("click", function () {
+      var url = pvUrl.textContent;
+      if (url && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(function () {
+          pvCopyUrl.textContent = "✓ 已复制";
+          setTimeout(function () { pvCopyUrl.textContent = "⎘ 复制链接"; }, 1600);
+        });
+      }
+    });
+  }
+  document.getElementById("pvClose").addEventListener("click", closePreview);
+  pvMask.addEventListener("click", function (e) {
+    if (e.target === pvMask) closePreview();
+  });
 
   // 1. 挂载 Hero 字符地球 + Manifesto 土星环雕塑
   window.KortAscii.mount(document.getElementById("heroGlobe"), "globe", {
@@ -616,7 +865,10 @@
     if (e.target === modalMask) modalMask.classList.remove("show");
   });
   window.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") modalMask.classList.remove("show");
+    if (e.key === "Escape") {
+      modalMask.classList.remove("show");
+      closePreview();
+    }
   });
 })();
 </script>

@@ -94,12 +94,28 @@ window.PROJECTS = [
 
   // 03 工具与看板（个人交付与售前工具）
   {
+    id: "ai-vertical-index", c: "tool", featured: true, year: "2026",
+    name: "VERTICORE · 垂直领域 AI 模型与工作流索引",
+    line: "2026 垂直领域 AI 模型格局、选型决策器、6 条端到端生产管线与 3×8 沉浸式跑通向导。",
+    metric: "39 模型", metricT: "7 大赛道 · 6 条生产管线",
+    tags: ["GitHub Pages", "AI 选型", "Workflows"],
+    url: "https://sidada0.github.io/ai-vertical-index/#workflows"
+  },
+  {
+    id: "d-design-studio", c: "tool", featured: true, year: "2026",
+    name: "D-Design Studio · 风格规范画廊",
+    line: "统一设计规范库、可视化风格画廊与多 Agent 自动同步/打包引擎。",
+    metric: "画廊", metricT: "统一设计规范与多端同步",
+    tags: ["GitHub Pages", "Design System", "风格画廊"],
+    url: "https://sidada0.github.io/d-design-studio/"
+  },
+  {
     id: "fde-bench", c: "tool", year: "2026",
     name: "FDE 工作台与场景 ROI 量化器",
-    line: "将业务场景的频次、耗时与人力折算为可复核的工时与金额收益。",
+    line: "将业务场景的频次、耗时与人力折算为可复核的工时与金额收益，支持汇报视图与一页纸导出。",
     metric: "7→4 天", metricT: "标准化 Prompt 压缩响应周期",
-    tags: ["ROI 测算", "FDE 工具"],
-    url: "https://n3wt4cxv.qwenwork.host/"
+    tags: ["GitHub Pages", "ROI 测算", "FDE 工具"],
+    url: "https://sidada0.github.io/fde-roi/"
   },
   {
     id: "demo-lib", c: "tool", year: "2026",
@@ -138,6 +154,43 @@ window.PROJECTS = [
     line: "设计场景 PK 擂台、必修课领取与新员工分级实操培训体系。",
     metric: "SOP", metricT: "新人培养与模板考核",
     tags: ["实操带练", "考核体系"]
+  }
+];
+
+// 已发布在线项目（全部托管于 GitHub Pages，支持站内点击卡片直接实时预览）
+window.PUBLISHED_SITES = [
+  {
+    id: "pub-ai-vertical-index",
+    code: "01 / WORKFLOWS",
+    name: "VERTICORE · 垂直领域 AI 模型与工作流索引",
+    shortName: "AI 模型与工作流索引",
+    badge: "GitHub Pages",
+    metric: "39 模型 · 6 管线",
+    line: "7 大垂类赛道选型库、6 条端到端 AI 生产管线与 3×8 沉浸式全流程跑通向导。",
+    url: "https://sidada0.github.io/ai-vertical-index/#workflows",
+    displayUrl: "sidada0.github.io/ai-vertical-index/#workflows"
+  },
+  {
+    id: "pub-d-design-studio",
+    code: "02 / DESIGN SYSTEM",
+    name: "D-Design Studio · 风格规范画廊",
+    shortName: "D-Design Studio",
+    badge: "GitHub Pages",
+    metric: "设计规范库",
+    line: "统一设计规范库、可视化风格画廊与多 Agent 自动同步/打包引擎。",
+    url: "https://sidada0.github.io/d-design-studio/",
+    displayUrl: "sidada0.github.io/d-design-studio/"
+  },
+  {
+    id: "pub-fde-roi",
+    code: "03 / FDE TOOL",
+    name: "FDE 工作台与场景 ROI 量化器",
+    shortName: "FDE ROI 量化器",
+    badge: "GitHub Pages",
+    metric: "ROI 测算 · 汇报导出",
+    line: "将业务场景的频次、耗时与人力折算为可复核的工时与金额收益，支持汇报视图与 PDF 导出。",
+    url: "https://sidada0.github.io/fde-roi/",
+    displayUrl: "sidada0.github.io/fde-roi/"
   }
 ];
 
