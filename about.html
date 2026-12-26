@@ -65,6 +65,37 @@
 .cap-col li{font-size:13.5px;color:var(--sub);padding-left:12px;position:relative}
 .cap-col li::before{content:"·";position:absolute;left:0;color:var(--accent);font-weight:700}
 
+/* 在线能力与产品入口栅格（点击直达各独立页面） */
+.live-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  border-bottom:1px solid var(--line);
+}
+.live-card{
+  padding:24px 28px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+  transition:background .16s ease;
+}
+.live-card:nth-child(2n){border-right:0}
+.live-card:nth-last-child(-n+2){border-bottom:0}
+.live-card:hover{background:var(--subtle)}
+.live-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.live-metric{
+  font-family:var(--mono);font-size:11px;color:var(--accent);
+  padding:2px 8px;border:1px solid var(--line);background:#FFFFFF;
+}
+.live-card h3{
+  font-family:var(--serif);font-weight:400;font-size:21px;line-height:1.28;
+  margin:8px 0 6px;color:var(--ink);
+}
+.live-card p{font-size:13.5px;line-height:1.65;color:var(--sub)}
+.live-foot{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding-top:12px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:11.5px;color:var(--mute);
+}
+.live-foot .go{color:var(--accent);font-weight:600;white-space:nowrap}
+.live-card:hover .live-foot .go{text-decoration:underline}
+
 /* 履历时间线 */
 .tl-sec{padding:8px 28px 16px;border-bottom:1px solid var(--line)}
 .tl-row{
@@ -91,15 +122,15 @@
 .site-foot a:hover{color:var(--ink)}
 
 @media (max-width:860px){
-  .a-hero,.cap-grid{grid-template-columns:1fr}
-  .a-left,.cap-col{border-right:0;border-bottom:1px solid var(--line)}
-  .cap-col:last-child{border-bottom:0}
+  .a-hero,.cap-grid,.live-grid{grid-template-columns:1fr}
+  .a-left,.cap-col,.live-card{border-right:0;border-bottom:1px solid var(--line)}
+  .cap-col:last-child,.live-card:last-child{border-bottom:0}
   .tl-row,.edu-sec{grid-template-columns:1fr;gap:8px}
 }
 @media (max-width:640px){
   .sec-bar{padding:16px;flex-direction:column;gap:4px}
   .sec-bar h1,.sec-bar h2{font-size:23px}
-  .a-left,.a-right,.cap-col,.tl-sec,.edu-sec,.site-foot{padding-left:16px;padding-right:16px}
+  .a-left,.a-right,.cap-col,.live-card,.tl-sec,.edu-sec,.site-foot{padding-left:16px;padding-right:16px}
   .a-left h2{font-size:34px}
 }
 </style>
@@ -161,6 +192,12 @@
     <span class="note">AI 交付 · 客户经营 · 数据与设计</span>
   </div>
   <section class="cap-grid" id="capGrid"></section>
+
+  <div class="sec-bar" id="live-capabilities">
+    <h2>Live Capabilities &amp; Products</h2>
+    <span class="note">已发布在线能力入口 · 点击任意卡片即可直达对应独立页面</span>
+  </div>
+  <section class="live-grid" id="liveGrid" aria-label="已发布在线能力入口"></section>
 
   <div class="sec-bar">
     <h2>Work Experience</h2>
@@ -224,6 +261,24 @@
       "<ul>" +
       c.items.map(function (it) { return "<li>" + it + "</li>"; }).join("") +
       "</ul></div>"
+    );
+  }).join("");
+
+  document.getElementById("liveGrid").innerHTML = (window.PUBLISHED_SITES || []).map(function (s) {
+    return (
+      '<a class="live-card" href="' + s.url + '" target="_blank" rel="noopener">' +
+      '<div>' +
+      '<div class="live-top">' +
+      '<span class="tag">' + s.code + "</span>" +
+      '<span class="live-metric">' + s.metric + "</span>" +
+      "</div>" +
+      "<h3>" + s.name + "</h3>" +
+      "<p>" + s.line + "</p>" +
+      "</div>" +
+      '<div class="live-foot">' +
+      "<span>" + s.displayUrl + "</span>" +
+      '<span class="go">打开页面 ↗</span>' +
+      "</div></a>"
     );
   }).join("");
 

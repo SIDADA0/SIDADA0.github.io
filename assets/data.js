@@ -94,6 +94,14 @@ window.PROJECTS = [
 
   // 03 工具与看板（个人交付与售前工具）
   {
+    id: "spark-arena", c: "tool", featured: true, year: "2026",
+    name: "Spark Arena · 可复刻企业 AI 大赛平台",
+    line: "面向企业全员 AI 赛事的商业级复刻架构：多赛事路由、四角色 RBAC、三档访问闸门、高危二次确认与 50 份快照回滚。",
+    metric: "10 min", metricT: "开赛向导 · 商业全栈复刻",
+    tags: ["GitHub Pages", "Next.js + Prisma", "商业大赛平台"],
+    url: "https://sidada0.github.io/spark-arena/"
+  },
+  {
     id: "ai-vertical-index", c: "tool", featured: true, year: "2026",
     name: "VERTICORE · 垂直领域 AI 模型与工作流索引",
     line: "2026 垂直领域 AI 模型格局、选型决策器、6 条端到端生产管线与 3×8 沉浸式跑通向导。",
@@ -191,6 +199,17 @@ window.PUBLISHED_SITES = [
     line: "将业务场景的频次、耗时与人力折算为可复核的工时与金额收益，支持汇报视图与 PDF 导出。",
     url: "https://sidada0.github.io/fde-roi/",
     displayUrl: "sidada0.github.io/fde-roi/"
+  },
+  {
+    id: "pub-spark-arena",
+    code: "04 / AI CONTEST",
+    name: "Spark Arena · 可复刻企业 AI 大赛平台",
+    shortName: "Spark Arena AI 大赛",
+    badge: "GitHub Pages",
+    metric: "多赛事 · 安全复刻",
+    line: "暖纸生态绿交互演示版：作品广场、三甲领奖台、投票与评审、Canvas 分享海报与全链路安全底座。",
+    url: "https://sidada0.github.io/spark-arena/",
+    displayUrl: "sidada0.github.io/spark-arena/"
   }
 ];
 
@@ -252,7 +271,7 @@ window.CAPABILITIES = [
     group: "AI 运营与交付",
     en: "AI DELIVERY",
     bars: 9,
-    items: ["FDE 现场陪跑落地", "千问办公 / 宜搭 / Teambition", "飞书多维表格 / Aily 智能体", "Agent 治理与标准化 Prompt", "vibecoding 全栈原型交付"]
+    items: ["FDE 现场陪跑落地", "千问办公 / 宜搭 / Teambition", "飞书多维表格 / Aily 智能体", "Agent 治理与标准化 Prompt", "vibecoding 全栈原型交付", "可复刻商业 AI 大赛平台（Spark Arena）"]
   },
   {
     group: "客户成功与项目管理",

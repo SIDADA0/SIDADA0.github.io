@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spark Arena · 可复刻企业 AI 创新大赛平台</title>
+<meta name="description" content="Spark Arena 可复刻商业 AI 大赛平台交互演示：多赛事路由、作品广场、三甲领奖台、投票与评审、暖纸海报生成与全链路安全架构。">
+<link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+<style>
+:root{
+  --paper:#f5f2ec;
+  --surface:#fbfaf7;
+  --ink:#121513;
+  --muted:#5d645f;
+  --green:#41d87e;
+  --green-dark:#087d42;
+  --line:#cfd2cc;
+  --soft:#e9e8e2;
+  --danger:#b42318;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Alibaba PuHuiTi 3.0","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  line-height:1.55;
+  min-height:100dvh;
+  position:relative;
+  isolation:isolate;
+  overflow-x:clip;
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.32;
+  z-index:-1;
+  background-image:
+    linear-gradient(rgba(18,21,19,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(18,21,19,.045) 1px,transparent 1px);
+  background-size:32px 32px;
+}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit}
+:focus-visible{outline:3px solid var(--green-dark);outline-offset:2px}
+
+/* Sticky Header */
+.site-header{
+  min-height:70px;
+  position:sticky;
+  top:0;
+  z-index:30;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  padding:10px 32px;
+  background:rgba(245,242,236,.94);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+  flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand-mark{
+  width:34px;height:34px;border-radius:10px;
+  background:var(--ink);color:var(--green);
+  display:inline-flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:14px;letter-spacing:-.04em;flex-shrink:0;
+}
+.brand-name{font-size:15px;font-weight:900;letter-spacing:-.01em;white-space:nowrap}
+.brand-sub{font-size:12px;color:var(--muted);margin-left:4px;font-weight:600}
+.nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.nav-link{
+  padding:8px 14px;border-radius:999px;font-size:13.5px;font-weight:700;
+  white-space:nowrap;cursor:pointer;border:0;background:transparent;color:var(--ink);
+  transition:background .18s,color .18s;min-height:38px;display:inline-flex;align-items:center;gap:6px;
+}
+.nav-link:hover,.nav-link.active{background:var(--ink);color:var(--paper)}
+.nav-link.cta{background:var(--green);color:var(--ink)}
+.nav-link.cta:hover{background:var(--ink);color:var(--paper)}
+.nav-link.back{border:1px solid var(--line);background:var(--surface)}
+.nav-link.back:hover{border-color:var(--ink);background:var(--ink);color:var(--paper)}
+
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+
+/* Hero */
+.hero{padding:38px 0 28px}
+.hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:28px;align-items:stretch}
+.hero-main{
+  border-left:5px solid var(--green);
+  padding:4px 0 4px 22px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:18px;
+}
+.hero-kicker{
+  display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;
+  font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--green-dark);
+}
+.hero-kicker .pill{
+  padding:3px 10px;border-radius:999px;background:#e8f9ef;border:1px solid rgba(8,125,66,.3);
+}
+.hero h1{
+  margin:8px 0 10px;
+  font-size:clamp(30px,4vw,44px);
+  line-height:1.12;
+  letter-spacing:-.025em;
+  font-weight:900;
+}
+.hero-desc{margin:0;font-size:15px;color:var(--muted);max-width:56ch}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  padding:11px 18px;border-radius:999px;font-size:14px;font-weight:800;
+  border:1.5px solid var(--ink);cursor:pointer;transition:all .16s;
+}
+.btn-primary{background:var(--ink);color:var(--paper)}
+.btn-primary:hover{background:var(--green);color:var(--ink);border-color:var(--ink)}
+.btn-green{background:var(--green);color:var(--ink);border-color:var(--ink)}
+.btn-green:hover{background:var(--ink);color:var(--paper)}
+.btn-ghost{background:var(--surface);color:var(--ink);border-color:var(--line)}
+.btn-ghost:hover{border-color:var(--ink)}
+
+/* Hero Status Card */
+.status-card{
+  background:var(--surface);
+  border:1.5px solid var(--line);
+  border-radius:var(--radius);
+  padding:20px 22px;
+  display:flex;flex-direction:column;justify-content:space-between;gap:16px;
+}
+.status-live{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding-bottom:14px;border-bottom:1px dashed var(--line);
+}
+.live-badge{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:800;color:var(--green-dark)}
+.pulse-dot{
+  width:9px;height:9px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 0 0 rgba(65,216,126,.65);
+  animation:pulse 1.8s infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(65,216,126,.65)}
+  70%{box-shadow:0 0 0 9px rgba(65,216,126,0)}
+  100%{box-shadow:0 0 0 0 rgba(65,216,126,0)}
+}
+.kpi-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.kpi-box{
+  background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 12px 10px;
+}
+.kpi-box strong{display:block;font-size:24px;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi-box span{font-size:11.5px;color:var(--muted);font-weight:700}
+.quota-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 14px;border-radius:12px;background:#e8f9ef;border:1px solid rgba(8,125,66,.28);
+  font-size:12.5px;font-weight:700;color:var(--green-dark);
+}
+
+/* Section Heading */
+.sec-head{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  margin:34px 0 18px;
+}
+.sec-head h2{margin:0;font-size:24px;font-weight:900;letter-spacing:-.02em}
+.sec-head p{margin:4px 0 0;font-size:13.5px;color:var(--muted)}
+.sec-tag{
+  font-size:11.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--green-dark);margin-bottom:4px;display:block;
+}
+
+/* Podium */
+.podium-grid{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:end;
+}
+.podium-card{
+  background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);
+  padding:20px;display:flex;flex-direction:column;justify-content:space-between;gap:14px;
+  cursor:pointer;transition:transform .18s,border-color .18s,box-shadow .18s;
+  min-height:248px;position:relative;overflow:hidden;
+}
+.podium-card:hover{transform:translateY(-3px);border-color:var(--ink);box-shadow:0 12px 26px rgba(18,21,19,.08)}
+.podium-card.rank-1{
+  border-color:var(--ink);
+  border-width:2px;
+  min-height:278px;
+  background:linear-gradient(180deg,#f0fcf4 0%,var(--surface) 44%);
+}
+.medal-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.medal{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;
+  font-size:12px;font-weight:900;
+}
+.medal.gold{background:linear-gradient(135deg,#fde68a,#f59e0b);color:#451a03}
+.medal.silver{background:linear-gradient(135deg,#e5e7eb,#9ca3af);color:#111827}
+.medal.bronze{background:linear-gradient(135deg,#fed7aa,#c2410c);color:#fff}
+.work-code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;font-weight:800;color:var(--muted)}
+.podium-title{margin:0;font-size:18px;font-weight:900;line-height:1.3}
+.podium-meta{font-size:12.5px;color:var(--muted)}
+.podium-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding-top:12px;border-top:1px solid var(--soft);
+}
+.score-pill{font-size:13px;font-weight:900;color:var(--green-dark);font-variant-numeric:tabular-nums}
+
+/* Eco-Green Toolbar Band */
+.toolbar-band{
+  margin-top:34px;
+  background:var(--green);
+  border:1.5px solid var(--ink);
+  border-radius:var(--radius);
+  padding:16px 18px;
+  display:flex;flex-direction:column;gap:12px;
+}
+.toolbar-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.search-input{
+  flex:1;min-width:220px;padding:10px 14px;border-radius:999px;
+  border:1.5px solid var(--ink);background:var(--surface);font-size:14px;color:var(--ink);
+}
+.sort-select{
+  padding:10px 14px;border-radius:999px;border:1.5px solid var(--ink);
+  background:var(--surface);font-size:13.5px;font-weight:700;color:var(--ink);cursor:pointer;
+}
+.filter-pills{display:flex;flex-wrap:wrap;gap:7px}
+.filter-pill{
+  padding:6px 13px;border-radius:999px;border:1.5px solid rgba(18,21,19,.35);
+  background:rgba(255,255,255,.55);color:var(--ink);font-size:12.5px;font-weight:800;cursor:pointer;
+  transition:all .15s;
+}
+.filter-pill:hover,.filter-pill.active{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+/* Works Grid */
+.works-grid{
+  margin-top:20px;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;
+}
+.work-card{
+  background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);
+  overflow:hidden;display:flex;flex-direction:column;transition:transform .16s,border-color .16s;
+}
+.work-card:hover{transform:translateY(-2px);border-color:var(--ink)}
+.cover{
+  height:142px;position:relative;padding:16px;
+  background:linear-gradient(135deg,#0c2618 0%,#087d42 62%,#41d87e 100%);
+  color:#f5f2ec;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;
+  cursor:pointer;
+}
+.cover::after{
+  content:"ARENA";
+  position:absolute;right:-8px;bottom:-18px;
+  font-size:66px;font-weight:900;letter-spacing:-.05em;
+  color:rgba(255,255,255,.11);pointer-events:none;line-height:1;
+}
+.cover-top{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:1}
+.cover-badge{
+  font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;
+  background:rgba(18,21,19,.55);color:#e8f9ef;backdrop-filter:blur(6px);
+}
+.cover-emblem{
+  width:34px;height:34px;border-radius:10px;background:rgba(245,242,236,.16);
+  border:1px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:13px;position:relative;z-index:1;
+}
+.work-body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.work-title{margin:0;font-size:17px;font-weight:900;line-height:1.3;cursor:pointer}
+.work-title:hover{color:var(--green-dark)}
+.work-summary{margin:0;font-size:13.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.work-meta{font-size:12px;color:var(--muted);font-weight:600}
+.work-foot{
+  margin-top:auto;padding-top:12px;border-top:1px solid var(--soft);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.vote-btn{
+  padding:7px 13px;border-radius:999px;border:1.5px solid var(--ink);
+  background:var(--paper);color:var(--ink);font-size:12.5px;font-weight:800;cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;transition:all .15s;
+}
+.vote-btn:hover{background:var(--ink);color:var(--paper)}
+.vote-btn.voted{background:var(--green);color:var(--ink);border-color:var(--ink)}
+
+/* Rules & Timeline */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.panel{
+  background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:22px 24px;
+}
+.timeline{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:14px}
+.timeline li{
+  position:relative;padding-left:22px;border-left:2px solid var(--line);
+}
+.timeline li::before{
+  content:"";position:absolute;left:-7px;top:4px;width:12px;height:12px;border-radius:50%;
+  background:var(--paper);border:2px solid var(--muted);
+}
+.timeline li.active{border-left-color:var(--green-dark)}
+.timeline li.active::before{background:var(--green);border-color:var(--ink)}
+.timeline strong{display:block;font-size:14.5px;font-weight:900}
+.timeline span{font-size:12.5px;color:var(--muted)}
+
+/* Architecture Capabilities */
+.arch-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.arch-card{
+  background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:18px 20px;
+}
+.arch-card .tag{
+  display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:11px;font-weight:800;color:var(--green-dark);background:#e8f9ef;
+  padding:2px 8px;border-radius:999px;margin-bottom:8px;
+}
+.arch-card h3{margin:0 0 6px;font-size:16px;font-weight:900}
+.arch-card p{margin:0;font-size:13px;color:var(--muted)}
+
+/* Modal */
+.mask{
+  position:fixed;inset:0;z-index:60;background:rgba(18,21,19,.52);
+  display:none;align-items:center;justify-content:center;padding:18px;
+}
+.mask.open{display:flex}
+.modal{
+  background:var(--paper);border:2px solid var(--ink);border-radius:20px;
+  max-width:920px;width:100%;max-height:90vh;overflow:auto;padding:24px 26px;
+}
+.modal-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:16px;
+  padding-bottom:14px;border-bottom:1px solid var(--line);
+}
+.modal-close{
+  width:36px;height:36px;border-radius:999px;border:1.5px solid var(--ink);
+  background:var(--surface);font-size:18px;font-weight:900;cursor:pointer;flex-shrink:0;
+}
+.detail-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:22px;margin-top:18px}
+.detail-box{
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px;
+}
+.detail-box h4{margin:0 0 8px;font-size:14px;font-weight:900;color:var(--green-dark)}
+.detail-box p{margin:0;font-size:13.5px;color:var(--ink)}
+.poster-preview{
+  margin-top:12px;width:100%;border-radius:12px;border:1px solid var(--line);display:none;
+}
+.form-row{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.form-row label{font-size:13px;font-weight:800}
+.form-row input,.form-row select,.form-row textarea{
+  padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);
+  background:var(--surface);font-size:14px;color:var(--ink);
+}
+.toast{
+  position:fixed;bottom:22px;right:22px;z-index:80;
+  background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:999px;
+  font-size:13.5px;font-weight:700;display:none;box-shadow:0 10px 26px rgba(0,0,0,.22);
+}
+.toast.show{display:block}
+
+footer{
+  margin-top:46px;border-top:1px solid var(--line);padding:24px 0 36px;
+  font-size:12.5px;color:var(--muted);
+}
+.foot-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+
+@media (max-width:960px){
+  .hero-grid,.podium-grid,.works-grid,.two-col,.arch-grid,.detail-grid{grid-template-columns:1fr}
+  .podium-card.rank-1{min-height:auto}
+}
+@media (max-width:640px){
+  .site-header{padding:10px 16px}
+  .wrap{padding:0 16px}
+  .kpi-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#top">
+    <span class="brand-mark">SA</span>
+    <span class="brand-name">Spark Arena <span class="brand-sub">· 可复刻 AI 大赛平台</span></span>
+  </a>
+  <nav class="nav">
+    <a class="nav-link active" href="#works">作品广场</a>
+    <a class="nav-link" href="#rules">赛事规则</a>
+    <a class="nav-link" href="#architecture">架构能力</a>
+    <button class="nav-link cta" id="openSubmitBtn" type="button">+ 体验投稿</button>
+    <a class="nav-link back" href="../about.html">← 返回 Sydd 履历页</a>
+  </nav>
+</header>
+
+<main id="top" class="wrap">
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-grid">
+      <div class="hero-main">
+        <div>
+          <div class="hero-kicker">
+            <span class="pill">SPARK ARENA · LIVE INTERACTIVE DEMO</span>
+            <span>主办方：Spark Arena Labs</span>
+          </div>
+          <h1>2026 Spark Arena<br>AI 创新黑客松</h1>
+          <p class="hero-desc">
+            面向企业全员的 Agent 工作流与生产力创新竞技场。本页为可复刻商业大赛平台的纯静态交互演示版，支持实时投票、排行联动、模拟投稿与暖纸风分享海报即时生成。
+          </p>
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#works">浏览参赛作品 ↓</a>
+          <button class="btn btn-green" id="heroSubmitBtn" type="button">体验提交新作品</button>
+          <a class="btn btn-ghost" href="#architecture">查看商业复刻架构</a>
+        </div>
+      </div>
+
+      <aside class="status-card" aria-label="赛事实时概览">
+        <div class="status-live">
+          <span class="live-badge"><i class="pulse-dot"></i>投票与评审进行中</span>
+          <span class="work-code">/c/ai-hackathon-2026</span>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-box"><strong id="kpiWorks">6</strong><span>参赛作品</span></div>
+          <div class="kpi-box"><strong id="kpiVotes">0</strong><span>累计人气票</span></div>
+          <div class="kpi-box"><strong>4</strong><span>开放赛道</span></div>
+        </div>
+        <div class="quota-bar">
+          <span>今日体验票额（本地持久化）</span>
+          <strong id="quotaText">剩余 3 / 3 票</strong>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Top 3 Podium -->
+  <section aria-label="前三甲领奖台">
+    <div class="sec-head">
+      <div>
+        <span class="sec-tag">LIVE PODIUM · 1 / 1 / 3 并列顺延</span>
+        <h2>实时人气三甲领奖台</h2>
+        <p>投票后实时重算名次；点击卡片查看作品详情并生成分享海报。</p>
+      </div>
+    </div>
+    <div class="podium-grid" id="podiumGrid"></div>
+  </section>
+
+  <!-- Eco-Green Toolbar + Works Grid -->
+  <section id="works" aria-label="作品广场">
+    <div class="toolbar-band">
+      <div class="toolbar-top">
+        <input class="search-input" id="searchInput" type="search" placeholder="搜索作品名称、编号（如 SA-001）、作者或部门…">
+        <select class="sort-select" id="sortSelect" aria-label="排序方式">
+          <option value="votes">按人气票数排序</option>
+          <option value="composite">按综合得分排序（40% 票 + 60% 评委）</option>
+          <option value="newest">按最新提交排序</option>
+        </select>
+      </div>
+      <div class="filter-pills" id="trackFilters"></div>
+    </div>
+    <div class="works-grid" id="worksGrid"></div>
+  </section>
+
+  <!-- Rules & Timeline -->
+  <section id="rules" aria-label="赛事规则与时间轴">
+    <div class="sec-head">
+      <div>
+        <span class="sec-tag">CONTEST RULES &amp; TIMELINE</span>
+        <h2>赛程时间轴与计分规则</h2>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="panel">
+        <span class="sec-tag">SCHEDULE</span>
+        <h3 style="margin:4px 0 0;font-size:18px;font-weight:900">四阶段推进节点</h3>
+        <ul class="timeline">
+          <li><strong>阶段 01 · 赛事初始化与配置</strong><span>10 分钟开赛向导 · 赛道/部门字典与访问门槛生效</span></li>
+          <li><strong>阶段 02 · 全员投稿与审核</strong><span>富文本方案 + 附件提交 · 支持驳回修改后二次复审</span></li>
+          <li class="active"><strong>阶段 03 · 公开投票与专家评审（当前）</strong><span>每人每日 3 票 · 支持同日撤票 · 评委多维独立打分</span></li>
+          <li><strong>阶段 04 · 榜单公示与归档复盘</strong><span>1/1/3 并列顺延 · 一键导出审计日志与赛事总结包</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <span class="sec-tag">SCORING &amp; GOVERNANCE</span>
+        <h3 style="margin:4px 0 12px;font-size:18px;font-weight:900">透明计分与防刷机制</h3>
+        <p style="margin:0 0 10px;font-size:14px;color:var(--muted)">
+          <strong>综合分公式：</strong>公众人气归一化得分 × <strong style="color:var(--ink)">40%</strong> + 专家评委均分 × <strong style="color:var(--ink)">60%</strong>。同分采用标准竞技 <strong>1 / 1 / 3</strong> 并列顺延。
+        </p>
+        <p style="margin:0 0 10px;font-size:14px;color:var(--muted)">
+          <strong>防刷票与权限：</strong>生产版基于 <code>X-Real-IP</code> 双窗口限流 + 账号每日票额校验 + 3 档访问模式（邀请码 / 登录必填 / 白名单）。
+        </p>
+        <p style="margin:0;font-size:14px;color:var(--muted)">
+          <strong>数据安全：</strong>所有高危操作（删作品、清票、改规则）均强制二次密码确认，并自动写入保留 50 份的完整快照支持一键回滚。
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Commercial Architecture -->
+  <section id="architecture" aria-label="可复刻商业架构能力">
+    <div class="sec-head">
+      <div>
+        <span class="sec-tag">PRODUCTIZED ARCHITECTURE</span>
+        <h2>Spark Arena 可复刻商业底座能力</h2>
+        <p>Next.js 15 + TypeScript + Prisma（SQLite / PostgreSQL 双库）+ Docker 一键交付，零客户硬编码。</p>
+      </div>
+    </div>
+    <div class="arch-grid">
+      <article class="arch-card">
+        <span class="tag">01 / MULTI-CONTEST</span>
+        <h3>多赛事路由与 10 分钟开赛</h3>
+        <p>基于 <code>/c/[slug]</code> 隔离多场赛事，后台向导配置品牌色、赛道字典、赛程时间与计分权重，彻底告别改代码复刻。</p>
+      </article>
+      <article class="arch-card">
+        <span class="tag">02 / 4-ROLE RBAC</span>
+        <h3>四角色权限与三档访问闸门</h3>
+        <p>内置超管、赛事管理员、专家评委、普通成员四级角色，按赛事灵活切换邀请码、登录必填或白名单模式。</p>
+      </article>
+      <article class="arch-card">
+        <span class="tag">03 / SECURITY HARDENING</span>
+        <h3>全链路安全与 XSS 净化</h3>
+        <p><code>scrypt</code> + <code>timingSafeEqual</code> 认证、富文本脚本与事件属性清洗、人员字典鉴权闸门与结构化 CSV 审计导出。</p>
+      </article>
+      <article class="arch-card">
+        <span class="tag">04 / SNAPSHOT ROLLBACK</span>
+        <h3>高危二次确认 + 50 份快照</h3>
+        <p>执行破坏性操作前自动生成赛事快照并弹窗验证管理员密码，误操作秒级回滚至任意历史节点。</p>
+      </article>
+      <article class="arch-card">
+        <span class="tag">05 / SAAS ADAPTERS</span>
+        <h3>企业生态可扩展适配层</h3>
+        <p>预置对象存储（Local / OSS）、单点登录（Local / 钉钉 SSO）与钉钉 AI 表格 / Webhook 实时同步适配器。</p>
+      </article>
+      <article class="arch-card">
+        <span class="tag">06 / DOCKER DELIVERY</span>
+        <h3>非 Root 容器化交付套件</h3>
+        <p>完整 Dockerfile、PostgreSQL 16 Compose 编排、Nginx 反向代理示例与定时备份脚本，支持私有化即插即用。</p>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot-inner">
+    <span>Spark Arena · 纯静态交互演示版（脱敏示例数据，独立于任何生产赛事）</span>
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+      <a href="../">Sydd 主页</a>
+      <a href="../projects.html">项目星图</a>
+      <a href="../about.html">履历与能力 →</a>
+    </div>
+  </div>
+</footer>
+
+<!-- Work Detail & Poster Modal -->
+<div class="mask" id="detailMask" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div>
+        <span class="sec-tag" id="detailTrack"></span>
+        <h2 id="detailTitle" style="margin:2px 0 4px;font-size:24px;font-weight:900"></h2>
+        <div class="work-meta" id="detailMeta"></div>
+      </div>
+      <button class="modal-close" id="closeDetailBtn" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="detail-grid">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="detail-box">
+          <h4>业务痛点与方案概述</h4>
+          <p id="detailSummary"></p>
+        </div>
+        <div class="detail-box">
+          <h4>核心亮点与量化收益</h4>
+          <p id="detailImpact"></p>
+        </div>
+        <div class="detail-box">
+          <h4>技术栈与落地方案</h4>
+          <p id="detailStack"></p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="detail-box" style="background:#f0fcf4;border-color:rgba(8,125,66,.35)">
+          <h4>互动投票与评审分</h4>
+          <div style="display:flex;justify-content:space-between;align-items:baseline;margin:8px 0 12px">
+            <div><strong id="detailVotes" style="font-size:30px;font-weight:900">0</strong> <span style="font-size:12px;color:var(--muted)">人气票</span></div>
+            <div><strong id="detailJudge" style="font-size:22px;font-weight:900;color:var(--green-dark)">0</strong> <span style="font-size:12px;color:var(--muted)">评委均分</span></div>
+          </div>
+          <button class="btn btn-green" id="detailVoteBtn" type="button" style="width:100%">投一票支持</button>
+        </div>
+        <div class="detail-box">
+          <h4>暖纸风分享海报</h4>
+          <p style="font-size:12.5px;color:var(--muted);margin-bottom:10px">前端 Canvas 实时绘制，支持右键保存或一键下载 PNG。</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-primary" id="genPosterBtn" type="button" style="padding:9px 14px;font-size:13px">生成海报</button>
+            <a class="btn btn-ghost" id="downloadPosterBtn" download="spark-arena-poster.png" style="padding:9px 14px;font-size:13px;display:none">下载 PNG</a>
+          </div>
+          <img id="posterImg" class="poster-preview" alt="作品分享海报预览">
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Demo Submit Modal -->
+<div class="mask" id="submitMask" role="dialog" aria-modal="true" aria-labelledby="submitHeading">
+  <div class="modal" style="max-width:560px">
+    <div class="modal-head">
+      <div>
+        <span class="sec-tag">SANDBOX SUBMISSION</span>
+        <h2 id="submitHeading" style="margin:2px 0 0;font-size:22px;font-weight:900">体验投稿（本地浏览器演示）</h2>
+      </div>
+      <button class="modal-close" id="closeSubmitBtn" type="button" aria-label="关闭">×</button>
+    </div>
+    <form id="submitForm" style="margin-top:16px">
+      <div class="form-row">
+        <label for="fTitle">作品名称 *</label>
+        <input id="fTitle" required maxlength="48" placeholder="例如：智能合同条款风险秒级审阅 Agent">
+      </div>
+      <div class="form-row">
+        <label for="fTrack">参赛赛道 *</label>
+        <select id="fTrack" required>
+          <option value="赛道 A · Agent 自动化工作流">赛道 A · Agent 自动化工作流</option>
+          <option value="赛道 B · 工业与供应链智能">赛道 B · 工业与供应链智能</option>
+          <option value="赛道 C · 多模态创意与营销">赛道 C · 多模态创意与营销</option>
+          <option value="赛道 D · 研发提效与代码智能">赛道 D · 研发提效与代码智能</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label for="fAuthor">作者 / 团队 *</label>
+        <input id="fAuthor" required maxlength="30" placeholder="例如：林知行 · 业务效率组">
+      </div>
+      <div class="form-row">
+        <label for="fSummary">方案简介 *</label>
+        <textarea id="fSummary" required rows="3" maxlength="220" placeholder="简述解决的业务痛点、AI 工作流与预期提效指标…"></textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px">
+        <button class="btn btn-ghost" id="cancelSubmitBtn" type="button">取消</button>
+        <button class="btn btn-primary" type="submit">提交并加入广场</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  const STORAGE_KEY = "spark_arena_static_demo_v1";
+  const DAILY_LIMIT = 3;
+
+  const DEFAULT_WORKS = [
+    {
+      id:"SA-001",
+      title:"多 Agent 跨系统周报与异常自动巡检官",
+      track:"赛道 A · Agent 自动化工作流",
+      author:"陈知微",
+      dept:"智能产品部",
+      votes:48,
+      judgeScore:93.5,
+      createdAt:6,
+      summary:"打通工单、知识库与多维表，每周自动汇总部门关键指标、识别延期阻塞项并生成管理层一页纸简报。",
+      impact:"跨部门周报整理耗时由 4.5 小时降至 12 分钟，异常预警提前 2 个工作日触发。",
+      stack:"Multi-Agent Orchestrator · 知识库检索 · Webhook 自动推送"
+    },
+    {
+      id:"SA-002",
+      title:"产线设备预测性维护与备件寿命看板",
+      track:"赛道 B · 工业与供应链智能",
+      author:"周明轩",
+      dept:"数字供应链部",
+      votes:42,
+      judgeScore:91.8,
+      createdAt:5,
+      summary:"采集核心机台运行时长与保养频次，通过规则 + 模型双校验提前预测易损件寿命并自动派发保养工单。",
+      impact:"非计划停机率下降 34%，备件安全库存周转率提升 22%。",
+      stack:"时序异常检测 · 审批流自动化 · 实时指标看板"
+    },
+    {
+      id:"SA-003",
+      title:"品牌合规海报与多尺寸投放素材工厂",
+      track:"赛道 C · 多模态创意与营销",
+      author:"苏予安",
+      dept:"品牌创意中心",
+      votes:39,
+      judgeScore:89.6,
+      createdAt:4,
+      summary:"锁定企业 VI 色板、字阶与主体商品锚点，一键生成主图、详情页与社媒多比例物料并自动做留白质检。",
+      impact:"单次活动物料出图周期从 3 天压缩至 25 分钟，品牌视觉一致性达 98%。",
+      stack:"多模态生图 · 视觉质检 Gate · 模板化渲染"
+    },
+    {
+      id:"SA-004",
+      title:"PR 安全体检与回归测试自动守护机器人",
+      track:"赛道 D · 研发提效与代码智能",
+      author:"陆景深",
+      dept:"基础研发平台部",
+      votes:35,
+      judgeScore:94.2,
+      createdAt:3,
+      summary:"在提交合并请求时自动执行权限边界、XSS 注入、密钥泄露扫描，并补充高风险路径冒烟用例。",
+      impact:"高危漏洞线上逃逸降为 0，单次 Code Review 平均耗时减少 45%。",
+      stack:"AST 静态分析 · 自动化冒烟测试 · CI 门禁"
+    },
+    {
+      id:"SA-005",
+      title:"客户健康度预警与续费话术共创助手",
+      track:"赛道 A · Agent 自动化工作流",
+      author:"沈星河",
+      dept:"客户成功部",
+      votes:29,
+      judgeScore:88.4,
+      createdAt:2,
+      summary:"聚合客户活跃度、工单满意度与关键联系人变更，自动生成季度 QBR 汇报提纲与分级续费行动建议。",
+      impact:"大客户续费风险提前 45 天暴露，QBR 筹备效率提升 3 倍。",
+      stack:"RAG 记忆库 · 健康度评分卡 · 文档自动生成"
+    },
+    {
+      id:"SA-006",
+      title:"报关单证智能核验与老料号映射引擎",
+      track:"赛道 B · 工业与供应链智能",
+      author:"林致远",
+      dept:"关务协同组",
+      votes:24,
+      judgeScore:90.1,
+      createdAt:1,
+      summary:"自动解析装箱单、发票与历史料号台账，标红税则编码冲突与金额偏差，三角色协同确认后一键归档。",
+      impact:"单票人工核验时间由 40 分钟缩至 5 分钟，差错率下降 85%。",
+      stack:"文档 OCR 抽取 · 三角色工作台 · 审计日志留痕"
+    }
+  ];
+
+  let state = loadState();
+  let activeTrack = "ALL";
+  let currentWorkId = null;
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        const parsed = JSON.parse(raw);
+        if(Array.isArray(parsed.works) && Array.isArray(parsed.votedIds)) return parsed;
+      }
+    }catch(e){}
+    return { works: DEFAULT_WORKS.map(w => ({...w})), votedIds: [] };
+  }
+  function saveState(){
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+
+  function showToast(msg){
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove("show"), 2400);
+  }
+
+  function compositeScore(w, maxVotes){
+    const voteNorm = maxVotes > 0 ? (w.votes / maxVotes) * 100 : 0;
+    return +(voteNorm * 0.4 + w.judgeScore * 0.6).toFixed(1);
+  }
+
+  function toggleVote(id){
+    const w = state.works.find(x => x.id === id);
+    if(!w) return;
+    const idx = state.votedIds.indexOf(id);
+    if(idx >= 0){
+      state.votedIds.splice(idx, 1);
+      w.votes = Math.max(0, w.votes - 1);
+      showToast("已撤回对 " + w.id + " 的投票");
+    }else{
+      if(state.votedIds.length >= DAILY_LIMIT){
+        showToast("今日体验票额（3 票）已用完，可先撤回再重投");
+        return;
+      }
+      state.votedIds.push(id);
+      w.votes += 1;
+      showToast("投票成功！已支持 " + w.id);
+    }
+    saveState();
+    renderAll();
+    if(currentWorkId === id) openDetail(id);
+  }
+
+  function renderKPIs(){
+    const totalVotes = state.works.reduce((s, w) => s + w.votes, 0);
+    document.getElementById("kpiWorks").textContent = state.works.length;
+    document.getElementById("kpiVotes").textContent = totalVotes;
+    const left = Math.max(0, DAILY_LIMIT - state.votedIds.length);
+    document.getElementById("quotaText").textContent = "剩余 " + left + " / " + DAILY_LIMIT + " 票";
+  }
+
+  function renderPodium(){
+    const sorted = [...state.works].sort((a,b) => b.votes - a.votes || b.judgeScore - a.judgeScore);
+    const top3 = sorted.slice(0, 3);
+    // Display order: 2nd (left), 1st (center elevated), 3rd (right)
+    const order = [top3[1], top3[0], top3[2]].filter(Boolean);
+    const meta = [
+      { cls:"silver", label:"NO.2 银奖席位", rankCls:"rank-2" },
+      { cls:"gold", label:"NO.1 冠军领跑", rankCls:"rank-1" },
+      { cls:"bronze", label:"NO.3 铜奖席位", rankCls:"rank-3" }
+    ];
+    document.getElementById("podiumGrid").innerHTML = order.map((w, i) => {
+      const m = meta[i];
+      return `
+        <article class="podium-card ${m.rankCls}" data-open="${w.id}">
+          <div>
+            <div class="medal-row">
+              <span class="medal ${m.cls}">${m.label}</span>
+              <span class="work-code">${w.id}</span>
+            </div>
+            <h3 class="podium-title" style="margin-top:12px">${escapeHtml(w.title)}</h3>
+            <p class="podium-meta" style="margin:6px 0 0">${escapeHtml(w.author)} · ${escapeHtml(w.dept)}</p>
+          </div>
+          <div class="podium-foot">
+            <span class="score-pill">${w.votes} 票 · 评委 ${w.judgeScore}</span>
+            <span style="font-size:12px;font-weight:800">查看详情 →</span>
+          </div>
+        </article>`;
+    }).join("");
+  }
+
+  function renderFilters(){
+    const tracks = ["ALL", ...Array.from(new Set(state.works.map(w => w.track)))];
+    document.getElementById("trackFilters").innerHTML = tracks.map(t => {
+      const label = t === "ALL" ? "全部赛道 (" + state.works.length + ")" : t;
+      return `<button type="button" class="filter-pill ${activeTrack === t ? "active" : ""}" data-track="${escapeHtml(t)}">${escapeHtml(label)}</button>`;
+    }).join("");
+  }
+
+  function renderWorks(){
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const sort = document.getElementById("sortSelect").value;
+    const maxVotes = Math.max(1, ...state.works.map(w => w.votes));
+
+    let list = state.works.filter(w => {
+      if(activeTrack !== "ALL" && w.track !== activeTrack) return false;
+      if(!q) return true;
+      return (w.title + " " + w.id + " " + w.author + " " + w.dept + " " + w.summary).toLowerCase().includes(q);
+    });
+
+    list.sort((a,b) => {
+      if(sort === "composite") return compositeScore(b, maxVotes) - compositeScore(a, maxVotes);
+      if(sort === "newest") return b.createdAt - a.createdAt;
+      return b.votes - a.votes || b.judgeScore - a.judgeScore;
+    });
+
+    if(!list.length){
+      document.getElementById("worksGrid").innerHTML =
+        `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted)">没有匹配的作品，试试切换赛道或清空搜索词。</div>`;
+      return;
+    }
+
+    document.getElementById("worksGrid").innerHTML = list.map(w => {
+      const voted = state.votedIds.includes(w.id);
+      const comp = compositeScore(w, maxVotes);
+      return `
+        <article class="work-card">
+          <div class="cover" data-open="${w.id}">
+            <div class="cover-top">
+              <span class="cover-badge">${escapeHtml(w.track.split("·")[0].trim())}</span>
+              <span class="cover-badge">${w.id}</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1">
+              <span class="cover-emblem">SA</span>
+              <span style="font-size:12px;font-weight:800;opacity:.92">综合分 ${comp}</span>
+            </div>
+          </div>
+          <div class="work-body">
+            <h3 class="work-title" data-open="${w.id}">${escapeHtml(w.title)}</h3>
+            <p class="work-summary">${escapeHtml(w.summary)}</p>
+            <div class="work-meta">${escapeHtml(w.author)} · ${escapeHtml(w.dept)}</div>
+            <div class="work-foot">
+              <span class="score-pill">${w.votes} 票 <span style="font-weight:600;color:var(--muted)">· 评委 ${w.judgeScore}</span></span>
+              <button type="button" class="vote-btn ${voted ? "voted" : ""}" data-vote="${w.id}">
+                ${voted ? "✓ 已投票" : "+ 投一票"}
+              </button>
+            </div>
+          </div>
+        </article>`;
+    }).join("");
+  }
+
+  function openDetail(id){
+    const w = state.works.find(x => x.id === id);
+    if(!w) return;
+    currentWorkId = id;
+    const voted = state.votedIds.includes(id);
+    document.getElementById("detailTrack").textContent = w.track + " · " + w.id;
+    document.getElementById("detailTitle").textContent = w.title;
+    document.getElementById("detailMeta").textContent = "参赛作者：" + w.author + " · " + w.dept;
+    document.getElementById("detailSummary").textContent = w.summary;
+    document.getElementById("detailImpact").textContent = w.impact;
+    document.getElementById("detailStack").textContent = w.stack;
+    document.getElementById("detailVotes").textContent = w.votes;
+    document.getElementById("detailJudge").textContent = w.judgeScore;
+    const btn = document.getElementById("detailVoteBtn");
+    btn.textContent = voted ? "✓ 已投票（点击撤回）" : "+ 投一票支持该作品";
+    btn.className = voted ? "btn btn-primary" : "btn btn-green";
+    document.getElementById("posterImg").style.display = "none";
+    document.getElementById("downloadPosterBtn").style.display = "none";
+    document.getElementById("detailMask").classList.add("open");
+  }
+
+  function generatePoster(){
+    const w = state.works.find(x => x.id === currentWorkId);
+    if(!w) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = 760;
+    canvas.height = 960;
+    const ctx = canvas.getContext("2d");
+
+    // Warm paper background + grid
+    ctx.fillStyle = "#f5f2ec";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = "rgba(18,21,19,0.05)";
+    ctx.lineWidth = 1;
+    for(let x = 0; x < canvas.width; x += 32){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke(); }
+    for(let y = 0; y < canvas.height; y += 32){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke(); }
+
+    // Top eco-green accent bar
+    ctx.fillStyle = "#41d87e";
+    ctx.fillRect(48, 48, 664, 14);
+
+    // Header badge
+    ctx.fillStyle = "#121513";
+    ctx.font = "900 22px system-ui,sans-serif";
+    ctx.fillText("SPARK ARENA · 2026 AI 创新黑客松", 48, 108);
+    ctx.fillStyle = "#087d42";
+    ctx.font = "800 18px ui-monospace,monospace";
+    ctx.fillText(w.id + "  |  " + w.track, 48, 146);
+
+    // Title wrapped
+    ctx.fillStyle = "#121513";
+    ctx.font = "900 40px system-ui,sans-serif";
+    let y = wrapText(ctx, w.title, 48, 226, 664, 54);
+
+    // Summary box
+    y += 26;
+    ctx.fillStyle = "#fbfaf7";
+    ctx.strokeStyle = "#cfd2cc";
+    ctx.lineWidth = 2;
+    ctx.fillRect(48, y, 664, 240);
+    ctx.strokeRect(48, y, 664, 240);
+    ctx.fillStyle = "#087d42";
+    ctx.font = "800 18px system-ui,sans-serif";
+    ctx.fillText("方案亮点与量化收益", 74, y + 42);
+    ctx.fillStyle = "#121513";
+    ctx.font = "500 22px system-ui,sans-serif";
+    wrapText(ctx, w.summary + " " + w.impact, 74, y + 84, 612, 34);
+
+    // Score strip
+    const sy = y + 276;
+    ctx.fillStyle = "#121513";
+    ctx.fillRect(48, sy, 664, 118);
+    ctx.fillStyle = "#41d87e";
+    ctx.font = "900 44px system-ui,sans-serif";
+    ctx.fillText(String(w.votes) + " 票", 80, sy + 64);
+    ctx.fillStyle = "#f5f2ec";
+    ctx.font = "700 18px system-ui,sans-serif";
+    ctx.fillText("当前人气 · 评委均分 " + w.judgeScore, 80, sy + 96);
+    ctx.textAlign = "right";
+    ctx.font = "800 22px system-ui,sans-serif";
+    ctx.fillText(w.author + " · " + w.dept, 680, sy + 66);
+    ctx.textAlign = "left";
+
+    // Footer (clean two-line layout, zero overlap)
+    ctx.fillStyle = "#5d645f";
+    ctx.font = "700 16px ui-monospace,monospace";
+    ctx.fillText("LIVE DEMO: sidada0.github.io/spark-arena/", 48, 888);
+    ctx.fillStyle = "#121513";
+    ctx.font = "800 16px system-ui,sans-serif";
+    ctx.fillText("Spark Arena Labs · 可复刻企业 AI 大赛平台", 48, 916);
+
+    const url = canvas.toDataURL("image/png");
+    const img = document.getElementById("posterImg");
+    img.src = url;
+    img.style.display = "block";
+    const dl = document.getElementById("downloadPosterBtn");
+    dl.href = url;
+    dl.download = w.id + "-spark-arena-poster.png";
+    dl.style.display = "inline-flex";
+    showToast("暖纸风分享海报已生成");
+  }
+
+  function wrapText(ctx, text, x, y, maxW, lineH){
+    let line = "";
+    for(const ch of text){
+      const test = line + ch;
+      if(ctx.measureText(test).width > maxW && line){
+        ctx.fillText(line, x, y);
+        line = ch;
+        y += lineH;
+      }else{
+        line = test;
+      }
+    }
+    if(line) ctx.fillText(line, x, y);
+    return y;
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
+
+  function renderAll(){
+    renderKPIs();
+    renderPodium();
+    renderFilters();
+    renderWorks();
+  }
+
+  // Event delegation
+  document.addEventListener("click", e => {
+    const voteBtn = e.target.closest("[data-vote]");
+    if(voteBtn){ e.stopPropagation(); toggleVote(voteBtn.dataset.vote); return; }
+    const openEl = e.target.closest("[data-open]");
+    if(openEl){ openDetail(openEl.dataset.open); return; }
+    const trackBtn = e.target.closest("[data-track]");
+    if(trackBtn){ activeTrack = trackBtn.dataset.track; renderFilters(); renderWorks(); }
+  });
+
+  document.getElementById("searchInput").addEventListener("input", renderWorks);
+  document.getElementById("sortSelect").addEventListener("change", renderWorks);
+  document.getElementById("detailVoteBtn").addEventListener("click", () => currentWorkId && toggleVote(currentWorkId));
+  document.getElementById("genPosterBtn").addEventListener("click", generatePoster);
+  document.getElementById("closeDetailBtn").addEventListener("click", () => document.getElementById("detailMask").classList.remove("open"));
+  document.getElementById("detailMask").addEventListener("click", e => { if(e.target.id === "detailMask") e.target.classList.remove("open"); });
+
+  function openSubmit(){ document.getElementById("submitMask").classList.add("open"); }
+  function closeSubmit(){ document.getElementById("submitMask").classList.remove("open"); }
+  document.getElementById("openSubmitBtn").addEventListener("click", openSubmit);
+  document.getElementById("heroSubmitBtn").addEventListener("click", openSubmit);
+  document.getElementById("closeSubmitBtn").addEventListener("click", closeSubmit);
+  document.getElementById("cancelSubmitBtn").addEventListener("click", closeSubmit);
+  document.getElementById("submitMask").addEventListener("click", e => { if(e.target.id === "submitMask") closeSubmit(); });
+
+  document.getElementById("submitForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const nextNum = state.works.length + 1;
+    const id = "SA-" + String(nextNum).padStart(3, "0");
+    const authorRaw = document.getElementById("fAuthor").value.trim();
+    const parts = authorRaw.split(/[·\-\/\s]+/).filter(Boolean);
+    const work = {
+      id,
+      title: document.getElementById("fTitle").value.trim(),
+      track: document.getElementById("fTrack").value,
+      author: parts[0] || authorRaw,
+      dept: parts[1] || "创新参赛队",
+      votes: 1,
+      judgeScore: 90.0,
+      createdAt: Date.now(),
+      summary: document.getElementById("fSummary").value.trim(),
+      impact: "演示投稿已即时加入本地广场，可立即体验投票与分享海报生成。",
+      stack: "Spark Arena · 本地交互演示沙箱"
+    };
+    state.works.unshift(work);
+    saveState();
+    e.target.reset();
+    closeSubmit();
+    renderAll();
+    showToast("投稿成功！" + id + " 已加入作品广场");
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
