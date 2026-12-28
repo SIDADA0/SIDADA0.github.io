@@ -102,6 +102,14 @@ window.PROJECTS = [
     url: "https://sidada0.github.io/spark-arena/"
   },
   {
+    id: "apparel-ai-solution", c: "tool", featured: true, year: "2026",
+    name: "服装外贸制造 · AI 落地售前解决方案",
+    line: "面向服装外贸制造企业的交互式售前方案：3D 针织水波/火星双特效揭幕、50 席组织配置、全流程 AI 场景、17 类外贸单据脱敏识图实测与 12 周 FDE 陪跑计划。",
+    metric: "17 类", metricT: "外贸单据识图 · 12 周 FDE 陪跑",
+    tags: ["GitHub Pages", "售前解决方案", "服装制造 AI"],
+    url: "https://sidada0.github.io/apparel-ai-solution/"
+  },
+  {
     id: "ai-vertical-index", c: "tool", featured: true, year: "2026",
     name: "VERTICORE · 垂直领域 AI 模型与工作流索引",
     line: "2026 垂直领域 AI 模型格局、选型决策器、6 条端到端生产管线与 3×8 沉浸式跑通向导。",
@@ -210,6 +218,17 @@ window.PUBLISHED_SITES = [
     line: "暖纸生态绿交互演示版：作品广场、三甲领奖台、投票与评审、Canvas 分享海报与全链路安全底座。",
     url: "https://sidada0.github.io/spark-arena/",
     displayUrl: "sidada0.github.io/spark-arena/"
+  },
+  {
+    id: "pub-apparel-ai-solution",
+    code: "05 / PRESALES",
+    name: "服装外贸制造 · AI 落地售前解决方案",
+    shortName: "服装制造 AI 方案",
+    badge: "GitHub Pages",
+    metric: "17 类单据 · FDE 陪跑",
+    line: "双模式交互式售前方案：3D 针织水波/火星双特效揭幕、50 席配置测算、成衣全流程场景与 17 类脱敏单据识图实测。",
+    url: "https://sidada0.github.io/apparel-ai-solution/",
+    displayUrl: "sidada0.github.io/apparel-ai-solution/"
   }
 ];
 
