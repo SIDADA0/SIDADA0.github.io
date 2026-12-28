@@ -112,8 +112,8 @@ window.PROJECTS = [
   {
     id: "apparel-ai-solution", c: "tool", featured: true, year: "2026",
     name: "服装外贸制造 · AI 落地售前解决方案",
-    line: "面向服装外贸制造企业的交互式售前方案：3D 针织水波/火星双特效揭幕、50 席组织配置、全流程 AI 场景、17 类外贸单据脱敏识图实测与 12 周 FDE 陪跑计划。",
-    metric: "17 类", metricT: "外贸单据识图 · 12 周 FDE 陪跑",
+    line: "面向服装外贸制造企业的交互式售前方案：3D 针织水波/火星双特效揭幕、50 席通用职能配置、全流程 AI 场景、8 类典型外贸单据脱敏识图演示与 12 周 FDE 陪跑计划。",
+    metric: "8 类", metricT: "典型单据识图 · 12 周 FDE 陪跑",
     tags: ["GitHub Pages", "售前解决方案", "服装制造 AI"],
     url: "https://sidada0.github.io/apparel-ai-solution/"
   },
@@ -233,8 +233,8 @@ window.PUBLISHED_SITES = [
     name: "服装外贸制造 · AI 落地售前解决方案",
     shortName: "服装制造 AI 方案",
     badge: "GitHub Pages",
-    metric: "17 类单据 · FDE 陪跑",
-    line: "双模式交互式售前方案：3D 针织水波/火星双特效揭幕、50 席配置测算、成衣全流程场景与 17 类脱敏单据识图实测。",
+    metric: "8 类单据 · FDE 陪跑",
+    line: "双模式交互式售前方案：3D 针织水波/火星双特效揭幕、50 席通用职能配置、成衣全流程场景与 8 类脱敏单据识图演示。",
     url: "https://sidada0.github.io/apparel-ai-solution/",
     displayUrl: "sidada0.github.io/apparel-ai-solution/"
   },
