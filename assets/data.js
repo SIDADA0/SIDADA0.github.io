@@ -102,6 +102,14 @@ window.PROJECTS = [
     url: "https://sidada0.github.io/spark-arena/"
   },
   {
+    id: "qwenwork-workshop-deck", c: "tool", featured: true, year: "2026",
+    name: "千问办公 · 企业 AI 工作坊宣讲",
+    line: "16:9 交互式网页宣讲：底层架构图谱、安全治理四象限、8 条零前提提示词工作台、信通院 5 证核验与标杆案例卡，支持在线改字与 PDF 导出。",
+    metric: "16 页", metricT: "8 条零前提提示词 · 现场即演",
+    tags: ["GitHub Pages", "交互式 PPT", "工作坊宣讲"],
+    url: "https://sidada0.github.io/qwenwork-workshop-deck/"
+  },
+  {
     id: "apparel-ai-solution", c: "tool", featured: true, year: "2026",
     name: "服装外贸制造 · AI 落地售前解决方案",
     line: "面向服装外贸制造企业的交互式售前方案：3D 针织水波/火星双特效揭幕、50 席组织配置、全流程 AI 场景、17 类外贸单据脱敏识图实测与 12 周 FDE 陪跑计划。",
@@ -229,6 +237,17 @@ window.PUBLISHED_SITES = [
     line: "双模式交互式售前方案：3D 针织水波/火星双特效揭幕、50 席配置测算、成衣全流程场景与 17 类脱敏单据识图实测。",
     url: "https://sidada0.github.io/apparel-ai-solution/",
     displayUrl: "sidada0.github.io/apparel-ai-solution/"
+  },
+  {
+    id: "pub-qwenwork-workshop",
+    code: "06 / WORKSHOP",
+    name: "千问办公 · 企业 AI 工作坊宣讲",
+    shortName: "千问办公工作坊",
+    badge: "GitHub Pages",
+    metric: "16 页交互 · 8 条提示词",
+    line: "16:9 交互式网页宣讲：底层架构图谱、安全治理四象限、8 条零前提提示词工作台、信通院 5 证核验与标杆撕拉案例卡。",
+    url: "https://sidada0.github.io/qwenwork-workshop-deck/",
+    displayUrl: "sidada0.github.io/qwenwork-workshop-deck/"
   }
 ];
 
