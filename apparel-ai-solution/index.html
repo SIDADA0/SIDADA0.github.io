@@ -1757,7 +1757,7 @@ html.dk-js .dk-tl-col:not(.is-lit)::before { background: var(--dk-bg-2); border-
   box-shadow: inset 0 0 0 1px rgba(251,191,36,0.48);
 }
 @media (max-width: 768px) {
-  .gh-fx-switch { top: 72px; right: 14px; }
+  .gh-fx-switch { top: 104px; right: 14px; }
   .gh-fx-btn { padding: 4px 9px; font-size: 10px; }
 }
 </style>
@@ -2428,8 +2428,63 @@ html.dk-js .dk-tl-col:not(.is-lit)::before { background: var(--dk-bg-2); border-
     "  gl_Position = vec4(aPos, 0.0, 1.0);",
     "}"
   ].join("\n");
+  var FIRE_FS = [
+    "precision highp float;",
+    "varying vec2 vUv;",
+    "uniform sampler2D uTex;",
+    "uniform vec2 uOrigin;",
+    "uniform float uAspect;",
+    "uniform float uProgress;",
+    "uniform float uTime;",
+    "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }",
+    "float noise(vec2 p){",
+    "  vec2 i = floor(p); vec2 f = fract(p);",
+    "  vec2 u = f*f*(3.0-2.0*f);",
+    "  return mix(mix(hash(i), hash(i+vec2(1.0,0.0)), u.x),",
+    "             mix(hash(i+vec2(0.0,1.0)), hash(i+vec2(1.0,1.0)), u.x), u.y);",
+    "}",
+    "float fbm(vec2 p){",
+    "  float v = 0.0; float a = 0.5;",
+    "  mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);",
+    "  for(int i=0;i<5;i++){ v += a * noise(p); p = rot * p * 2.03; a *= 0.5; }",
+    "  return v;",
+    "}",
+    "void main(){",
+    "  vec2 uv = vec2(vUv.x, 1.0 - vUv.y);",
+    "  vec2 delta = (uv - uOrigin) * vec2(uAspect, 1.0);",
+    "  float dist = length(delta);",
+    "  vec2 np = uv * vec2(uAspect, 1.0) * 4.8;",
+    "  float n1 = fbm(np + vec2(0.0, uTime * 0.35));",
+    "  float n2 = fbm(np * 2.6 - vec2(uTime * 0.45, uTime * 0.9));",
+    "  float jag = (n1 - 0.5) * 0.34 + (n2 - 0.5) * 0.13;",
+    "  float edge = dist + jag - uProgress;",
+    "  if (edge < 0.0) discard;",
+    "  vec4 tex = texture2D(uTex, uv);",
+    "  vec3 col = tex.rgb;",
+    "  float alpha = 1.0;",
+    "  // Warm firelight glow cast onto intact garment near burn front",
+    "  float glowZone = 1.0 - smoothstep(0.05, 0.28, edge);",
+    "  col += vec3(0.45, 0.14, 0.02) * glowZone * (0.6 + 0.4 * n2);",
+    "  // Charred blackened carbonized paper/fabric crust",
+    "  float charMask = 1.0 - smoothstep(0.055, 0.135, edge);",
+    "  col = mix(col, vec3(0.035, 0.018, 0.014), charMask * 0.92);",
+    "  // Molten crimson -> fierce orange -> golden yellow -> white-hot incandescent flame rim",
+    "  float flicker = 0.82 + 0.36 * n2;",
+    "  float rimOuter = 1.0 - smoothstep(0.024, 0.072, edge);",
+    "  float rimMid   = 1.0 - smoothstep(0.010, 0.036, edge);",
+    "  float rimCore  = 1.0 - smoothstep(0.000, 0.015, edge);",
+    "  vec3 fireCol = vec3(0.84, 0.14, 0.03) * rimOuter * 1.45;",
+    "  fireCol = mix(fireCol, vec3(1.0, 0.46, 0.04) * 1.55, rimMid);",
+    "  fireCol = mix(fireCol, vec3(1.0, 0.96, 0.80) * 1.75, rimCore);",
+    "  col = mix(col, fireCol * flicker, clamp(rimOuter * 1.15, 0.0, 1.0));",
+    "  // Crisp jagged alpha feather at exact 0.0 burn line",
+    "  alpha = smoothstep(0.0, 0.0045, edge);",
+    "  gl_FragColor = vec4(col, alpha);",
+    "}"
+  ].join("\n");
 
-  var FS_SRC = [
+
+  var WATER_FS = [
     "precision mediump float;",
     "varying vec2 vUv;",
     "uniform sampler2D uTex;",
@@ -2437,7 +2492,6 @@ html.dk-js .dk-tl-col:not(.is-lit)::before { background: var(--dk-bg-2); border-
     "uniform float uProgress;",
     "uniform float uAspect;",
     "uniform float uTime;",
-    "uniform float uMode;",
     "float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }",
     "float noise(vec2 p){",
     "  vec2 i = floor(p); vec2 f = fract(p);",
@@ -2454,29 +2508,6 @@ html.dk-js .dk-tl-col:not(.is-lit)::before { background: var(--dk-bg-2); border-
     "  vec2 uv = vUv;",
     "  vec2 delta = (uv - uOrigin) * vec2(uAspect, 1.0);",
     "  float dist = length(delta);",
-    "  if (uMode > 0.5) {",
-    "    vec2 np = uv * vec2(uAspect, 1.0) * 4.8;",
-    "    float n1 = fbm(np + vec2(0.0, uTime * 0.35));",
-    "    float n2 = fbm(np * 2.6 - vec2(uTime * 0.45, uTime * 0.9));",
-    "    float jag = (n1 - 0.5) * 0.34 + (n2 - 0.5) * 0.13;",
-    "    float edge = dist + jag - uProgress;",
-    "    if (edge < 0.0) discard;",
-    "    vec3 col = texture2D(uTex, uv).rgb;",
-    "    float glowZone = 1.0 - smoothstep(0.05, 0.28, edge);",
-    "    col += vec3(0.45, 0.14, 0.02) * glowZone * (0.6 + 0.4 * n2);",
-    "    float charMask = 1.0 - smoothstep(0.055, 0.135, edge);",
-    "    col = mix(col, vec3(0.035, 0.018, 0.014), charMask * 0.92);",
-    "    float flicker = 0.82 + 0.36 * n2;",
-    "    float rimOuter = 1.0 - smoothstep(0.024, 0.072, edge);",
-    "    float rimMid   = 1.0 - smoothstep(0.010, 0.036, edge);",
-    "    float rimCore  = 1.0 - smoothstep(0.000, 0.015, edge);",
-    "    vec3 fireCol = vec3(0.84, 0.14, 0.03) * rimOuter * 1.45;",
-    "    fireCol = mix(fireCol, vec3(1.0, 0.46, 0.04) * 1.55, rimMid);",
-    "    fireCol = mix(fireCol, vec3(1.0, 0.96, 0.80) * 1.75, rimCore);",
-    "    col = mix(col, fireCol * flicker, clamp(rimOuter * 1.15, 0.0, 1.0));",
-    "    float alpha = smoothstep(0.0, 0.0045, edge);",
-    "    gl_FragColor = vec4(col, alpha);",
-    "  } else {",
     "    vec2 dir = delta / max(dist, 0.0001);",
     "    vec2 np = uv * vec2(uAspect, 1.0) * 4.2;",
     "    float n1 = fbm(np + vec2(uTime * 0.28, -uTime * 0.34));",
@@ -2509,11 +2540,10 @@ html.dk-js .dk-tl-col:not(.is-lit)::before { background: var(--dk-bg-2); border-
     "    col = mix(col, waterRim * shimmer, clamp(rimOuter * 0.88, 0.0, 1.0));",
     "    float alpha = smoothstep(0.0, 0.016, edge);",
     "    gl_FragColor = vec4(col, alpha);",
-    "  }",
     "}"
   ].join("\n");
 
-  function initWebGL(canvas, snapCanvas) {
+  function initWebGL(canvas, snapCanvas, isFire) {
     var gl = canvas.getContext("webgl", { alpha: true, premultipliedAlpha: false, antialias: false });
     if (!gl) return null;
     function compile(type, src) {
@@ -2527,7 +2557,7 @@ html.dk-js .dk-tl-col:not(.is-lit)::before { background: var(--dk-bg-2); border-
       return sh;
     }
     var vs = compile(gl.VERTEX_SHADER, VS_SRC);
-    var fs = compile(gl.FRAGMENT_SHADER, FS_SRC);
+    var fs = compile(gl.FRAGMENT_SHADER, isFire ? FIRE_FS : WATER_FS);
     if (!vs || !fs) return null;
     var prog = gl.createProgram();
     gl.attachShader(prog, vs);
@@ -2561,6 +2591,7 @@ html.dk-js .dk-tl-col:not(.is-lit)::before { background: var(--dk-bg-2); border-
     if (busy) return;
     if (mqReduce.matches) { jumpToReport(false); return; }
     busy = true;
+    var isFire = window.__ghFxMode === "fire";
 
     var vw = window.innerWidth, vh = window.innerHeight;
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2586,7 +2617,7 @@ html.dk-js .dk-tl-col:not(.is-lit)::before { background: var(--dk-bg-2); border-
     var ectx = emCanvas.getContext("2d");
     ectx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    var state = initWebGL(glCanvas, snap);
+    var state = initWebGL(glCanvas, snap, isFire);
     var maxDist = Math.sqrt(Math.pow(Math.max(ox, 1 - ox) * aspect, 2) + Math.pow(Math.max(oy, 1 - oy), 2)) + 0.42;
 
     // 2. Render opaque frame 0 first, then jump scroll to report underneath seamlessly
@@ -2621,6 +2652,31 @@ html.dk-js .dk-tl-col:not(.is-lit)::before { background: var(--dk-bg-2); border-
     var MAX_PARTS = 650;
     var DUR = 1950;
     var t0 = performance.now(), prev = t0;
+
+    function spawnEmbers(radiusNorm, count) {
+      for (var i = 0; i < count && parts.length < MAX_PARTS; i++) {
+        var ang = Math.random() * Math.PI * 2;
+        var baseR = radiusNorm * vh;
+        var px = sp.x + Math.cos(ang) * baseR;
+        var py = sp.y + Math.sin(ang) * baseR;
+        // Perturb spawn along organic noise edge
+        var n = (fbmJS((px / vw) * aspect * 4.8, (py / vh) * 4.8) - 0.5) * 0.28 * vh;
+        px -= Math.cos(ang) * n;
+        py -= Math.sin(ang) * n;
+        if (px < -40 || px > vw + 40 || py < -40 || py > vh + 40) continue;
+        var isAsh = Math.random() < 0.28;
+        parts.push({
+          x: px, y: py,
+          vx: Math.cos(ang) * (25 + Math.random() * 85) + (Math.random() - 0.5) * 45,
+          vy: Math.sin(ang) * (15 + Math.random() * 45) - (85 + Math.random() * 145),
+          r: isAsh ? (1.4 + Math.random() * 2.4) : (0.9 + Math.random() * 2.2),
+          life: isAsh ? (650 + Math.random() * 600) : (380 + Math.random() * 520),
+          age: 0,
+          ash: isAsh,
+          c: Math.random()
+        });
+      }
+    }
 
     function spawnPerimeter(radiusNorm, count) {
       for (var i = 0; i < count && parts.length < MAX_PARTS; i++) {
@@ -2666,6 +2722,35 @@ html.dk-js .dk-tl-col:not(.is-lit)::before { background: var(--dk-bg-2); border-
 
       if (state) {
         renderGL(progress, tSec);
+      } else if (fbCtx && isFire) {
+        // Canvas2D fallback: punch organic jagged hole with destination-out + glowing rim
+        fbCtx.globalCompositeOperation = "source-over";
+        fbCtx.clearRect(0, 0, vw, vh);
+        fbCtx.drawImage(snap, 0, 0, vw, vh);
+        var radPx = progress * vh;
+        fbCtx.save();
+        fbCtx.beginPath();
+        var segs = 72;
+        for (var si = 0; si <= segs; si++) {
+          var a = (si / segs) * Math.PI * 2;
+          var rj = Math.max(2, radPx * (0.86 + 0.28 * fbmJS(Math.cos(a) * 2.5 + 3, Math.sin(a) * 2.5 + 3)));
+          var rx = sp.x + Math.cos(a) * rj;
+          var ry = sp.y + Math.sin(a) * rj;
+          if (si === 0) fbCtx.moveTo(rx, ry); else fbCtx.lineTo(rx, ry);
+        }
+        fbCtx.closePath();
+        fbCtx.lineWidth = 22;
+        fbCtx.strokeStyle = "rgba(18,8,5,0.9)";
+        fbCtx.stroke();
+        fbCtx.lineWidth = 10;
+        fbCtx.strokeStyle = "rgba(255,106,0,0.92)";
+        fbCtx.stroke();
+        fbCtx.lineWidth = 3.5;
+        fbCtx.strokeStyle = "rgba(255,244,214,0.95)";
+        fbCtx.stroke();
+        fbCtx.globalCompositeOperation = "destination-out";
+        fbCtx.fill();
+        fbCtx.restore();
       } else if (fbCtx) {
         // Canvas2D fallback: concentric water ripple rings + smooth liquid reveal
         fbCtx.globalCompositeOperation = "source-over";
@@ -2697,114 +2782,130 @@ html.dk-js .dk-tl-col:not(.is-lit)::before { background: var(--dk-bg-2); border-
         fbCtx.restore();
       }
 
-      // Spawn glistening water droplets & bubbles along active ripple perimeter
-      if (elapsed < 1580) {
-        spawnPerimeter(progress, elapsed < 220 ? 16 : 22);
-      }
+      if (isFire) {
+        // Spawn embers & ash along active jagged burn perimeter
+        if (elapsed < 1580) {
+          spawnEmbers(progress, elapsed < 220 ? 18 : 26);
+        }
 
-      var isFire = window.__ghFxMode === "fire";
-      ectx.clearRect(0, 0, vw, vh);
-      if (isFire && elapsed < 260) {
-        var faF = 1 - elapsed / 260;
-        ectx.save();
-        ectx.globalCompositeOperation = "lighter";
-        var flF = ectx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, 55 + elapsed * 0.45);
-        flF.addColorStop(0, "rgba(255,248,224," + (0.85 * faF).toFixed(3) + ")");
-        flF.addColorStop(0.4, "rgba(255,146,36," + (0.55 * faF).toFixed(3) + ")");
-        flF.addColorStop(1, "rgba(255,70,0,0)");
-        ectx.fillStyle = flF;
-        ectx.beginPath();
-        ectx.arc(sp.x, sp.y, 55 + elapsed * 0.45, 0, 6.2832);
-        ectx.fill();
-        ectx.restore();
-      } else if (!isFire && elapsed < 420) {
-        var fa = 1 - elapsed / 420;
-        ectx.save();
-        ectx.globalCompositeOperation = "lighter";
-        var fl = ectx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, 58 + elapsed * 0.48);
-        fl.addColorStop(0, "rgba(236,252,255," + (0.78 * fa).toFixed(3) + ")");
-        fl.addColorStop(0.38, "rgba(102,212,255," + (0.48 * fa).toFixed(3) + ")");
-        fl.addColorStop(1, "rgba(28,118,220,0)");
-        ectx.fillStyle = fl;
-        ectx.beginPath();
-        ectx.arc(sp.x, sp.y, 58 + elapsed * 0.48, 0, 6.2832);
-        ectx.fill();
-        for (var wr = 0; wr < 2; wr++) {
-          var wRad = 12 + elapsed * (0.52 + wr * 0.24);
-          ectx.strokeStyle = "rgba(170,236,255," + ((0.68 - wr * 0.22) * fa).toFixed(3) + ")";
-          ectx.lineWidth = (2.2 - wr * 0.8) * fa;
+        // Render rising embers and dark fluttering ash
+        ectx.clearRect(0, 0, vw, vh);
+        // Initial ignition flash right at chest ember point
+        if (elapsed < 260) {
+          var fa = 1 - elapsed / 260;
+          ectx.save();
+          ectx.globalCompositeOperation = "lighter";
+          var fl = ectx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, 55 + elapsed * 0.45);
+          fl.addColorStop(0, "rgba(255,248,224," + (0.85 * fa).toFixed(3) + ")");
+          fl.addColorStop(0.4, "rgba(255,146,36," + (0.55 * fa).toFixed(3) + ")");
+          fl.addColorStop(1, "rgba(255,70,0,0)");
+          ectx.fillStyle = fl;
           ectx.beginPath();
-          ectx.arc(sp.x, sp.y, wRad, 0, 6.2832);
-          ectx.stroke();
+          ectx.arc(sp.x, sp.y, 55 + elapsed * 0.45, 0, 6.2832);
+          ectx.fill();
+          ectx.restore();
         }
-        ectx.restore();
-      }
 
-      for (var i = parts.length - 1; i >= 0; i--) {
-        var p = parts[i];
-        p.age += dt;
-        if (p.age >= p.life) { parts.splice(i, 1); continue; }
-        var sec = dt / 1000;
-        if (isFire) {
+        for (var i = parts.length - 1; i >= 0; i--) {
+          var p = parts[i];
+          p.age += dt;
+          if (p.age >= p.life) { parts.splice(i, 1); continue; }
+          var sec = dt / 1000;
           p.vx += Math.sin(p.y * 0.025 + tSec * 6) * 48 * sec;
-          p.vy -= (p.bubble ? 24 : 55) * sec;
-        } else {
-          p.vx *= (1 - 0.85 * sec);
-          if (p.bubble) {
-            p.vx += Math.sin(p.y * 0.03 + tSec * 5) * 28 * sec;
-            p.vy -= 26 * sec;
-          } else {
-            p.vy += 125 * sec;
-          }
-        }
-        p.x += p.vx * sec;
-        p.y += p.vy * sec;
-        var lp = 1 - p.age / p.life;
-        if (isFire) {
-          if (p.bubble) {
+          p.vy -= (p.ash ? 24 : 55) * sec;
+          p.x += p.vx * sec;
+          p.y += p.vy * sec;
+          var lp = 1 - p.age / p.life;
+          if (p.ash) {
             ectx.fillStyle = "rgba(28,22,20," + (0.72 * lp).toFixed(3) + ")";
             ectx.fillRect(p.x, p.y, p.r * 1.4, p.r * 0.7);
           } else {
             ectx.save();
             ectx.globalCompositeOperation = "lighter";
-            var alF = (0.9 * lp).toFixed(3);
-            ectx.fillStyle = p.c < 0.28 ? ("rgba(255,246,214," + alF + ")")
-              : p.c < 0.62 ? ("rgba(255,186,62," + alF + ")")
-              : ("rgba(255,86,16," + alF + ")");
+            var al = (0.9 * lp).toFixed(3);
+            ectx.fillStyle = p.c < 0.28 ? ("rgba(255,246,214," + al + ")")
+              : p.c < 0.62 ? ("rgba(255,186,62," + al + ")")
+              : ("rgba(255,86,16," + al + ")");
             ectx.beginPath();
             ectx.arc(p.x, p.y, Math.max(0.4, p.r * lp), 0, 6.2832);
             ectx.fill();
             ectx.restore();
           }
-        } else {
-          if (p.bubble) {
-            var br = Math.max(0.8, p.r * (0.65 + 0.35 * lp));
-            ectx.save();
-            ectx.strokeStyle = "rgba(176,236,255," + (0.62 * lp).toFixed(3) + ")";
-            ectx.lineWidth = 0.95;
-            ectx.beginPath();
-            ectx.arc(p.x, p.y, br, 0, 6.2832);
-            ectx.stroke();
-            ectx.fillStyle = "rgba(255,255,255," + (0.78 * lp).toFixed(3) + ")";
-            ectx.beginPath();
-            ectx.arc(p.x - br * 0.32, p.y - br * 0.32, Math.max(0.45, br * 0.24), 0, 6.2832);
-            ectx.fill();
-            ectx.restore();
-          } else {
-            ectx.save();
-            ectx.globalCompositeOperation = "lighter";
-            var al = (0.86 * lp).toFixed(3);
-            ectx.fillStyle = p.c < 0.32 ? ("rgba(235,252,255," + al + ")")
-              : p.c < 0.68 ? ("rgba(116,216,255," + al + ")")
-              : ("rgba(54,152,242," + al + ")");
-            ectx.beginPath();
-            ectx.arc(p.x, p.y, Math.max(0.45, p.r * lp), 0, 6.2832);
-            ectx.fill();
-            ectx.restore();
-          }
         }
-      }
 
+      } else {
+        // Spawn glistening water droplets & bubbles along active ripple perimeter
+        if (elapsed < 1580) {
+          spawnPerimeter(progress, elapsed < 220 ? 16 : 22);
+        }
+
+        ectx.clearRect(0, 0, vw, vh);
+        if ( elapsed < 420) {
+          var fa = 1 - elapsed / 420;
+          ectx.save();
+          ectx.globalCompositeOperation = "lighter";
+          var fl = ectx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, 58 + elapsed * 0.48);
+          fl.addColorStop(0, "rgba(236,252,255," + (0.78 * fa).toFixed(3) + ")");
+          fl.addColorStop(0.38, "rgba(102,212,255," + (0.48 * fa).toFixed(3) + ")");
+          fl.addColorStop(1, "rgba(28,118,220,0)");
+          ectx.fillStyle = fl;
+          ectx.beginPath();
+          ectx.arc(sp.x, sp.y, 58 + elapsed * 0.48, 0, 6.2832);
+          ectx.fill();
+          for (var wr = 0; wr < 2; wr++) {
+            var wRad = 12 + elapsed * (0.52 + wr * 0.24);
+            ectx.strokeStyle = "rgba(170,236,255," + ((0.68 - wr * 0.22) * fa).toFixed(3) + ")";
+            ectx.lineWidth = (2.2 - wr * 0.8) * fa;
+            ectx.beginPath();
+            ectx.arc(sp.x, sp.y, wRad, 0, 6.2832);
+            ectx.stroke();
+          }
+          ectx.restore();
+        }
+
+        for (var i = parts.length - 1; i >= 0; i--) {
+          var p = parts[i];
+          p.age += dt;
+          if (p.age >= p.life) { parts.splice(i, 1); continue; }
+          var sec = dt / 1000;
+            p.vx *= (1 - 0.85 * sec);
+            if (p.bubble) {
+              p.vx += Math.sin(p.y * 0.03 + tSec * 5) * 28 * sec;
+              p.vy -= 26 * sec;
+            } else {
+              p.vy += 125 * sec;
+            }
+          p.x += p.vx * sec;
+          p.y += p.vy * sec;
+          var lp = 1 - p.age / p.life;
+            if (p.bubble) {
+              var br = Math.max(0.8, p.r * (0.65 + 0.35 * lp));
+              ectx.save();
+              ectx.strokeStyle = "rgba(176,236,255," + (0.62 * lp).toFixed(3) + ")";
+              ectx.lineWidth = 0.95;
+              ectx.beginPath();
+              ectx.arc(p.x, p.y, br, 0, 6.2832);
+              ectx.stroke();
+              ectx.fillStyle = "rgba(255,255,255," + (0.78 * lp).toFixed(3) + ")";
+              ectx.beginPath();
+              ectx.arc(p.x - br * 0.32, p.y - br * 0.32, Math.max(0.45, br * 0.24), 0, 6.2832);
+              ectx.fill();
+              ectx.restore();
+            } else {
+              ectx.save();
+              ectx.globalCompositeOperation = "lighter";
+              var al = (0.86 * lp).toFixed(3);
+              ectx.fillStyle = p.c < 0.32 ? ("rgba(235,252,255," + al + ")")
+                : p.c < 0.68 ? ("rgba(116,216,255," + al + ")")
+                : ("rgba(54,152,242," + al + ")");
+              ectx.beginPath();
+              ectx.arc(p.x, p.y, Math.max(0.45, p.r * lp), 0, 6.2832);
+              ectx.fill();
+              ectx.restore();
+            }
+        }
+
+      }
       if (elapsed < DUR) {
         requestAnimationFrame(frame);
       } else {
