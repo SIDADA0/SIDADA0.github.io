@@ -2364,11 +2364,6 @@ html.dk-js .dk-tl-col:not(.is-lit)::before { background: var(--dk-bg-2); border-
     // Draw live 3D garment canvas
     var crect = canvas.getBoundingClientRect();
     try { sctx.drawImage(canvas, crect.left, crect.top, crect.width, crect.height); } catch (e) {}
-    // Draw brand caption
-    sctx.fillStyle = "rgba(242,244,248,0.40)";
-    sctx.font = '11px ui-monospace, "SF Mono", Menlo, Consolas, monospace';
-    sctx.textAlign = "center";
-    sctx.fillText("K A I L A I Y E  ·  凯 莱 叶 制 衣", vw * 0.5, 92);
     return snap;
   };
 
