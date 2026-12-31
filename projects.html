@@ -164,6 +164,25 @@ body.drawer-open .hud-right{right:380px}
   .stats strong{font-size:17px}
   .stats .tag{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 }
+
+#film{position:fixed;inset:52px 0 0;z-index:38;background:#fff;display:grid;place-items:center}
+#film[hidden]{display:none}
+#film figure{width:min(1120px,94vw,calc((100dvh - 176px)*16/9));margin:0}
+#film video{display:block;width:100%;aspect-ratio:16/9;background:#fdfdff}
+#film figcaption{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+#film h1{font:italic clamp(22px,3vw,38px)/1.1 var(--serif);letter-spacing:-.03em}
+#film small{font:12px var(--mono);color:var(--mute)}
+#film .buttons{display:flex;justify-content:space-between;align-items:center;margin-top:16px;gap:8px}
+#film button{min-height:32px;font-size:13px;padding:4px 15px}
+#film button:focus-visible,#replay:focus-visible{outline:2px solid #266eff;outline-offset:3px}
+#film video::cue{font-size:75%;background:rgba(10,20,45,.74);color:white}
+@media(max-height:480px){
+ .rail,.hero .sub{display:none}
+ #film figure{width:min(92vw,calc((100dvh - 112px)*16/9))}
+ #film figcaption{display:none}
+ #film .buttons{margin-top:4px}
+ #film button{font-size:12px;padding:2px 8px}
+}
 </style>
 </head>
 <body>
@@ -176,6 +195,20 @@ body.drawer-open .hud-right{right:380px}
   </nav>
 </header>
 
+<section id="film" hidden aria-label="AI 大赛项目短片">
+  <figure>
+    <figcaption><h1>Spark Arena</h1><small>AI 大赛 · 00:15</small></figcaption>
+    <video id="pearl" muted playsinline controls preload="none" poster="assets/arena-pearl.jpg" aria-label="Sydd 精灵演示 AI 大赛点赞">
+      <source src="assets/arena-pearl.mp4" type="video/mp4">
+      <track kind="captions" src="assets/arena-pearl.vtt" srclang="zh" label="中文" default>
+    </video>
+    <div class="buttons">
+      <button id="sound" class="btn-soft" type="button">开启声音</button>
+      <button id="enter" class="btn-black" type="button">进入项目星图 →</button>
+    </div>
+  </figure>
+</section>
+<div id="archive">
 <canvas id="map" aria-label="项目与 GitHub 星簇图"></canvas>
 
 <section class="hero">
@@ -185,6 +218,7 @@ body.drawer-open .hud-right{right:380px}
   <div class="actions">
     <button class="btn-black" id="openIndexBtn" type="button">≣ 全部清单 [25]</button>
     <a class="btn-soft" id="ghProfileBtn" href="https://github.com/SIDADA0" target="_blank" rel="noopener">GitHub ↗</a>
+    <button class="btn-soft" id="replay" type="button">▷ 重播短片</button>
   </div>
 </section>
 
@@ -211,6 +245,47 @@ body.drawer-open .hud-right{right:380px}
   <div><strong>06</strong><span class="tag">个 GitHub 收藏工具仓库</span></div>
   <div><strong>-70%</strong><span class="tag">AI 辅助单客户交付周期</span></div>
 </footer>
+</div>
+<script>
+(() => {
+  const film = document.getElementById('film');
+  const archive = document.getElementById('archive');
+  const video = document.getElementById('pearl');
+  const sound = document.getElementById('sound');
+  const replay = document.getElementById('replay');
+  function enter() {
+    if (film.hidden) return;
+    video.pause();
+    film.hidden = true;
+    archive.inert = false;
+    replay.focus({preventScroll:true});
+  }
+  function show(manual) {
+    film.hidden = false;
+    archive.inert = true;
+    video.currentTime = 0;
+    if (manual) sound.focus({preventScroll:true});
+    if (manual || !matchMedia('(prefers-reduced-motion: reduce)').matches)
+      video.play().catch(() => { /* 原生播放键仍可用 */ });
+  }
+  sound.onclick = () => {
+    video.muted = !video.muted;
+    if (!video.muted && video.paused) video.play().catch(() => {});
+  };
+  video.onvolumechange = () => {
+    sound.textContent = video.muted ? '开启声音' : '静音';
+  };
+  video.onended = enter;
+  video.onerror = enter;
+  document.getElementById('enter').onclick = enter;
+  replay.onclick = () => show(true);
+  window.addEventListener('hashchange', enter);
+  window.addEventListener('keydown', e => {
+    if (!film.hidden && e.key === 'Escape') {e.stopImmediatePropagation(); enter();}
+  });
+  if (!location.hash) show(false);
+})();
+</script>
 
 <script src="assets/data.js?v=20261228b"></script>
 <script src="assets/map.js"></script>
